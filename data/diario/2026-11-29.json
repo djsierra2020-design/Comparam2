@@ -1,0 +1,89 @@
+{
+ "agentes": 34,
+ "base": false,
+ "errores": [
+  "venta Contador: ciencuadras: no se pudo conectar (ReadTimeout)",
+  "venta Contador: mercadolibre: la API respondió HTTP 403 ({\"message\":\"forbidden\",\"error\":\"forbidden\",\"status\":403,\"cause\":[]})",
+  "venta Cedritos: ciencuadras: no se pudo conectar (ReadTimeout)",
+  "venta Cedritos: mercadolibre: la API respondió HTTP 403 ({\"message\":\"forbidden\",\"error\":\"forbidden\",\"status\":403,\"cause\":[]})",
+  "venta Chicó: ciencuadras: no se pudo conectar (ReadTimeout)",
+  "venta Chicó: mercadolibre: la API respondió HTTP 403 ({\"message\":\"forbidden\",\"error\":\"forbidden\",\"status\":403,\"cause\":[]})",
+  "venta Santa Bárbara: ciencuadras: no se pudo conectar (ReadTimeout)",
+  "venta Santa Bárbara: mercadolibre: la API respondió HTTP 403 ({\"message\":\"forbidden\",\"error\":\"forbidden\",\"status\":403,\"cause\":[]})",
+  "arriendo Contador: ciencuadras: no se pudo conectar (ReadTimeout)",
+  "arriendo Contador: mercadolibre: la API respondió HTTP 403 ({\"message\":\"forbidden\",\"error\":\"forbidden\",\"status\":403,\"cause\":[]})",
+  "arriendo Cedritos: ciencuadras: no se pudo conectar (ReadTimeout)",
+  "arriendo Cedritos: mercadolibre: la API respondió HTTP 403 ({\"message\":\"forbidden\",\"error\":\"forbidden\",\"status\":403,\"cause\":[]})",
+  "arriendo Chicó: ciencuadras: no se pudo conectar (ReadTimeout)",
+  "arriendo Chicó: mercadolibre: la API respondió HTTP 403 ({\"message\":\"forbidden\",\"error\":\"forbidden\",\"status\":403,\"cause\":[]})",
+  "arriendo Santa Bárbara: ciencuadras: no se pudo conectar (ReadTimeout)",
+  "arriendo Santa Bárbara: mercadolibre: la API respondió HTTP 403 ({\"message\":\"forbidden\",\"error\":\"forbidden\",\"status\":403,\"cause\":[]})",
+  "venta toda Bogotá: ciencuadras: no se pudo conectar (ReadTimeout)",
+  "venta toda Bogotá: mercadolibre: la API respondió HTTP 403 ({\"message\":\"forbidden\",\"error\":\"forbidden\",\"status\":403,\"cause\":[]})",
+  "arriendo toda Bogotá: ciencuadras: no se pudo conectar (ReadTimeout)",
+  "arriendo toda Bogotá: mercadolibre: la API respondió HTTP 403 ({\"message\":\"forbidden\",\"error\":\"forbidden\",\"status\":403,\"cause\":[]})"
+ ],
+ "fecha": "2026-11-29",
+ "nuevos": [
+  "463cfcc065cbdb2e",
+  "e60bc024a3aa77f7",
+  "d98ec7b970d62073",
+  "06e1e70ccd4a21e8",
+  "b047f006e5a0d318",
+  "6716db272be3d42f",
+  "ac11f35fe6aeaac2",
+  "56bccf38a0822c3c",
+  "8d7acf1a2c52d540",
+  "242b026e8f49c462",
+  "a5fd096e325748dc",
+  "ece41d83015680be",
+  "1eb2533bd3f909f6",
+  "ef0b3f5f02fceed5",
+  "e1fff3cdd6d541ab",
+  "5a260916b131de9b",
+  "5e723354cf2a9727",
+  "2cee5bd566fd7f5f",
+  "f28852246b583f05",
+  "4e9c5ce268b244c8",
+  "e7d5ba52f50c3ccb"
+ ],
+ "nuevos_ciudad": {
+  "arriendo": 55,
+  "venta": 96
+ },
+ "revisados": 1093,
+ "zonas": {
+  "arriendo|Cedritos": {
+   "anuncios": 60,
+   "mediana_m2": 47587
+  },
+  "arriendo|Chicó": {
+   "anuncios": 62,
+   "mediana_m2": 71714
+  },
+  "arriendo|Contador": {
+   "anuncios": 24,
+   "mediana_m2": 54423
+  },
+  "arriendo|Santa Bárbara": {
+   "anuncios": 61,
+   "mediana_m2": 60000
+  },
+  "venta|Cedritos": {
+   "anuncios": 71,
+   "mediana_m2": 7325581
+  },
+  "venta|Chicó": {
+   "anuncios": 62,
+   "mediana_m2": 10334821
+  },
+  "venta|Contador": {
+   "anuncios": 62,
+   "mediana_m2": 7602947
+  },
+  "venta|Santa Bárbara": {
+   "anuncios": 64,
+   "mediana_m2": 7644712
+  }
+ }
+}
