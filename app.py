@@ -319,47 +319,6 @@ def gastos():
     return r
 
 
-@app.get("/nba")
-def nba_alertas():
-    """Alertas NBA: patrones en vivo con probabilidad histórica de 80 % o más."""
-    r = send_from_directory(app.static_folder, "nba.html")
-    r.headers["Cache-Control"] = "no-cache"
-    return r
-
-
-def _umbral_nba():
-    try:
-        u = float(request.args.get("umbral", "80"))
-    except ValueError:
-        u = 80
-    u = u / 100 if u > 1 else u
-    try:
-        m = int(request.args.get("minimo", "30"))
-    except ValueError:
-        m = 30
-    return max(0.5, min(u, 0.99)), max(5, min(m, 1000))
-
-
-@app.get("/api/nba/en-vivo")
-def nba_en_vivo():
-    from comparam import nba
-    umbral, minimo = _umbral_nba()
-    fecha = request.args.get("fecha", "").replace("-", "")
-    try:
-        return jsonify(nba.en_vivo(fecha if fecha.isdigit() and len(fecha) == 8 else None, umbral, minimo))
-    except Exception as e:  # noqa: BLE001
-        return jsonify(error=f"No se pudo leer el marcador de ESPN: {e}"), 502
-
-
-@app.get("/api/nba/patrones")
-def nba_patrones():
-    from comparam import nba
-    umbral, minimo = _umbral_nba()
-    est = nba.estadisticas()
-    return jsonify(historial=nba.resumen_historial(est), umbral=umbral, minimo=minimo,
-                   patrones=est.patrones(umbral, minimo) if est else [])
-
-
 @app.route("/api/leer-url", methods=["GET", "OPTIONS"])
 def leer_url():
     """Lee una página web pública (sitio del cliente o LP de referencia) para Landings IA y
