@@ -95,6 +95,33 @@ los **textos del anuncio** (15 títulos, 4 descripciones, palabras clave y negat
 **Exportar**: `⬇ HTML` o `⬇ WordPress` (bloque para «HTML personalizado»/Elementor y plantilla de
 página PHP). Los clientes y landings se guardan en el navegador del equipo donde se crean.
 
+## Alertas NBA (`/nba`)
+
+Avisa en vivo cuando un partido de la NBA entra en una situación que, en el historial, terminó
+igual **80 % o más** de las veces (el umbral se cambia en Ajustes). Ábrela en
+`https://<tu-app>.onrender.com/nba` y agrégala a la pantalla de inicio.
+
+**De dónde salen los datos:** marcador público de ESPN (puntos por cuarto y línea de puntos
+pre-partido). La tarea **NBA historial** de GitHub Actions (`.github/workflows/nba.yml`) descarga
+las últimas 3 temporadas (~3.700 partidos) en `data/nba/partidos.json` cada mañana. La primera vez
+corre sola al llegar a `main`; también se puede correr a mano en *Actions → NBA historial → Run workflow*.
+
+**Momentos que revisa:** fin del 1.er cuarto, medio tiempo y fin del 3.er cuarto.
+
+**Patrones:**
+- *El que va ganando gana el partido*, según la ventaja (1-3, 4-6, 7-9, 10-12, 13-15, 16-19, 20+) y si es local.
+- *El que pierde al medio tiempo pierde el 3.er o el 4.º cuarto.*
+- *Más / menos puntos que la línea* según el ritmo: puntos que llevan contra los que «tocaban» por la línea.
+- *Líneas de puntos* del partido y de cada equipo que se superaron (o no se alcanzaron) en 80 % de los
+  casos parecidos, con una calculadora para la línea en vivo de tu casa de apuestas.
+
+Cada alerta muestra la probabilidad, cuántos partidos la respaldan (mínimo 30), la **validación**
+(el patrón calculado sin la última temporada y comprobado en ella) y la **cuota mínima** (1 ÷
+probabilidad): por debajo de esa cuota la apuesta pierde plata a largo plazo, aunque acierte mucho.
+
+Avisos con sonido, vibración y notificación **mientras la app esté abierta** (revisa cada 45 s;
+opción de mantener la pantalla encendida). Terminal: `python -m comparam.nba patrones`.
+
 ## Instalación
 
 ```bash

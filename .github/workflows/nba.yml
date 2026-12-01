@@ -1,0 +1,43 @@
+# Descarga el historial de la NBA (puntos por cuarto, ESPN) que usa /nba para calcular probabilidades.
+name: NBA historial
+
+on:
+  schedule:
+    - cron: "0 13 * * *"   # 8:00 a.m. hora de Bogotá, cuando ya terminaron los partidos de la noche
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/nba.yml", "comparam/nba.py"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nba
+  cancel-in-progress: false
+
+jobs:
+  historial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Descargar partidos
+        run: python -m comparam.nba actualizar --temporadas 3
+      - name: Patrones de 80 % o más
+        run: python -m comparam.nba patrones
+      - name: Guardar en el repositorio
+        run: |
+          git config user.name "comparam-nba"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/nba
+          if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
+          git commit -m "Historial NBA del $(TZ=America/Bogota date +%F)"
+          git pull --rebase origin main
+          git push origin HEAD:main

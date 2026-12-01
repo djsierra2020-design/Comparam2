@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Alertas NBA</title>
+<meta name="description" content="Avisos en vivo cuando un partido de la NBA entra en una situación que se cumplió 80 % o más de las veces.">
+<meta name="theme-color" content="#c2410c">
+<meta name="google" content="notranslate">
+<link rel="manifest" href="/static/nba.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Alertas NBA">
+<style>
+  :root {
+    --marca:#c2410c; --marca2:#9a3412; --marca-suave:#fff1e8;
+    --bg:#f5f5f4; --card:#fff; --tx:#1c1917; --mut:#6b6560; --ln:#e7e5e4;
+    --ok:#067647; --ok-suave:#e8f8ef; --no:#b42318; --no-suave:#fdecea; --aviso:#fff4e5; --avisot:#7a4100;
+    --sombra:0 1px 2px rgba(0,0,0,.05), 0 4px 16px rgba(0,0,0,.06);
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --marca:#fb923c; --marca2:#7c2d12; --marca-suave:#2a1508;
+    --bg:#0f0e0d; --card:#1a1817; --tx:#eeeae7; --mut:#a8a29e; --ln:#2e2a27;
+    --ok:#6ce9a6; --ok-suave:#0b2e22; --no:#fda29b; --no-suave:#3a1512; --aviso:#3a2606; --avisot:#fdba74;
+    --sombra:0 1px 2px rgba(0,0,0,.4);
+  } }
+  :root[data-theme="dark"] {
+    --marca:#fb923c; --marca2:#7c2d12; --marca-suave:#2a1508;
+    --bg:#0f0e0d; --card:#1a1817; --tx:#eeeae7; --mut:#a8a29e; --ln:#2e2a27;
+    --ok:#6ce9a6; --ok-suave:#0b2e22; --no:#fda29b; --no-suave:#3a1512; --aviso:#3a2606; --avisot:#fdba74;
+    --sombra:0 1px 2px rgba(0,0,0,.4);
+  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent }
+  html, body { margin:0 }
+  body { font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--tx);
+         min-height:100vh; padding-bottom:calc(76px + env(safe-area-inset-bottom)) }
+  button, input, select { font:inherit; color:inherit }
+  .num { font-variant-numeric:tabular-nums }
+  header { background:linear-gradient(180deg,var(--marca2),#431407); color:#fff;
+           padding:calc(env(safe-area-inset-top) + 14px) 16px 14px }
+  header .in { max-width:620px; margin:0 auto; display:flex; align-items:center; gap:12px }
+  header .logo { width:38px; height:38px; border-radius:10px; background:#fff2; display:grid; place-items:center; font-size:22px }
+  header b { font-size:19px; display:block; line-height:1.15 }
+  header small { opacity:.85; font-size:13px }
+  header .estado { margin-left:auto; font-size:12px; opacity:.9; text-align:right }
+  main { max-width:620px; margin:0 auto; padding:12px 16px }
+  .vista { display:none } .vista.activa { display:block }
+  h2 { font-size:14px; margin:20px 4px 8px; color:var(--mut); font-weight:600; text-transform:uppercase; letter-spacing:.4px }
+  .card { background:var(--card); border-radius:16px; padding:14px 16px; box-shadow:var(--sombra); margin-bottom:12px }
+  .mut { color:var(--mut); font-size:14px }
+  .peq { font-size:13px }
+  .aviso { background:var(--aviso); color:var(--avisot); border-radius:12px; padding:10px 12px; font-size:14px; margin-bottom:12px }
+  .btn { border:0; border-radius:12px; padding:10px 14px; background:var(--marca); color:#fff; font-weight:600; cursor:pointer }
+  .btn.sec { background:var(--marca-suave); color:var(--marca) }
+  .alerta { border-left:5px solid var(--ok); background:var(--ok-suave) }
+  .alerta .prob { font-size:26px; font-weight:800; color:var(--ok) }
+  .alerta .apuesta { font-weight:700; font-size:17px }
+  .marcador { display:grid; grid-template-columns:1fr auto; gap:2px 10px; align-items:center }
+  .marcador .eq { display:flex; align-items:center; gap:8px; font-weight:600 }
+  .marcador img { width:24px; height:24px }
+  .marcador .pts { font-size:20px; font-weight:800 }
+  .cuartos { color:var(--mut); font-size:12px; margin-left:4px; font-weight:400 }
+  .chip { display:inline-block; font-size:12px; padding:2px 8px; border-radius:99px; background:var(--marca-suave); color:var(--marca); font-weight:600 }
+  .chip.vivo { background:var(--no-suave); color:var(--no) }
+  .senal { display:flex; gap:10px; align-items:flex-start; padding:8px 0; border-top:1px solid var(--ln); font-size:14px }
+  .senal .p { min-width:52px; font-weight:800; text-align:right }
+  .senal .p.si { color:var(--ok) } .senal .p.no { color:var(--mut) }
+  .lineas { display:grid; grid-template-columns:auto 1fr 1fr; gap:4px 12px; font-size:14px; margin-top:6px }
+  .lineas b { font-weight:700 }
+  .calc { display:flex; gap:8px; align-items:center; margin-top:10px; flex-wrap:wrap }
+  .calc input, .calc select { width:110px; padding:8px 10px; border:1px solid var(--ln); border-radius:10px; background:var(--bg) }
+  .calc .res { font-size:14px }
+  table { width:100%; border-collapse:collapse; font-size:14px }
+  th, td { text-align:left; padding:7px 4px; border-bottom:1px solid var(--ln); vertical-align:top }
+  th { color:var(--mut); font-weight:600; font-size:12px }
+  td.n { text-align:right; white-space:nowrap }
+  label.campo { display:block; font-size:14px; color:var(--mut); margin:12px 0 4px }
+  .campo-in { width:100%; padding:10px 12px; border:1px solid var(--ln); border-radius:10px; background:var(--bg) }
+  .sw { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 0; border-top:1px solid var(--ln) }
+  nav { position:fixed; left:0; right:0; bottom:0; background:var(--card); border-top:1px solid var(--ln);
+        padding-bottom:env(safe-area-inset-bottom); display:flex; justify-content:center }
+  nav .in { display:flex; width:100%; max-width:620px }
+  nav button { flex:1; border:0; background:none; padding:10px 0 12px; color:var(--mut); font-size:12px; cursor:pointer }
+  nav button span { display:block; font-size:20px }
+  nav button.activa { color:var(--marca); font-weight:700 }
+  .vacio { text-align:center; padding:28px 12px; color:var(--mut) }
+</style>
+</head>
+<body>
+<header><div class="in">
+  <div class="logo">🏀</div>
+  <div><b>Alertas NBA</b><small>Patrones que se cumplieron <span id="hUmbral">80</span>% o más</small></div>
+  <div class="estado" id="estado">—</div>
+</div></header>
+
+<main>
+  <!-- EN VIVO -->
+  <section class="vista activa" id="v-vivo">
+    <div id="avisoHist"></div>
+    <h2>Alertas ahora</h2>
+    <div id="alertas"></div>
+    <h2>Partidos de hoy</h2>
+    <div id="partidos"><div class="vacio">Cargando…</div></div>
+  </section>
+
+  <!-- PATRONES -->
+  <section class="vista" id="v-patrones">
+    <div class="card">
+      <b>¿De dónde salen las probabilidades?</b>
+      <p class="mut" style="margin:6px 0 0">Del historial de ESPN (puntos por cuarto) de las últimas temporadas:
+      <span id="resHist">—</span>. «Validación» = el patrón calculado <i>sin</i> la última temporada y comprobado en ella:
+      si ahí baja mucho, desconfía. «Cuota mínima» = la cuota a partir de la cual la apuesta deja ganancia a largo plazo.</p>
+    </div>
+    <div id="tablaPatrones"><div class="vacio">Cargando…</div></div>
+  </section>
+
+  <!-- AJUSTES -->
+  <section class="vista" id="v-ajustes">
+    <div class="card">
+      <label class="campo" for="umbral">Probabilidad mínima para avisar (%)</label>
+      <input class="campo-in num" id="umbral" type="number" min="60" max="99" step="1" value="80">
+      <label class="campo" for="minimo">Partidos mínimos en el historial</label>
+      <input class="campo-in num" id="minimo" type="number" min="10" max="1000" step="5" value="30">
+      <div class="sw" style="margin-top:14px"><div>Notificaciones<div class="mut peq">Funcionan mientras la app esté abierta</div></div>
+        <button class="btn sec" id="btnNotif">Activar</button></div>
+      <div class="sw"><div>Sonido y vibración</div><input type="checkbox" id="sonido" checked></div>
+      <div class="sw"><div>Mantener la pantalla encendida<div class="mut peq">Para no perder alertas en el medio tiempo</div></div>
+        <input type="checkbox" id="pantalla"></div>
+      <div class="sw"><div>Probar alerta</div><button class="btn sec" id="btnProbar">Probar</button></div>
+    </div>
+    <div class="aviso">⚠️ Un patrón del 80 % falla 1 de cada 5 veces, y las casas de apuestas también conocen estas
+      estadísticas: en vivo suelen pagar cuotas bajas (1.10–1.25). Solo apuesta si la cuota es mayor que la
+      «cuota mínima». Apuesta montos que puedas perder. Si sientes que apostar se sale de control, busca ayuda.</div>
+  </section>
+</main>
+
+<nav><div class="in">
+  <button class="activa" data-v="vivo"><span>📡</span>En vivo</button>
+  <button data-v="patrones"><span>📊</span>Patrones</button>
+  <button data-v="ajustes"><span>⚙️</span>Ajustes</button>
+</div></nav>
+
+<script>
+const $ = s => document.querySelector(s);
+const pct = x => x == null ? "—" : Math.round(x * 100) + "%";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const guardar = (k, v) => { try { localStorage.setItem("nba." + k, JSON.stringify(v)) } catch (e) {} };
+const leer = (k, d) => { try { const v = localStorage.getItem("nba." + k); return v == null ? d : JSON.parse(v) } catch (e) { return d } };
+
+const cfg = { umbral: leer("umbral", 80), minimo: leer("minimo", 30), sonido: leer("sonido", true), pantalla: leer("pantalla", false) };
+let vistas = new Set(leer("vistas", []));
+let datos = null, lineasVivas = leer("lineasVivas", {});
+
+// ---- navegación
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("activa", x === b));
+  document.querySelectorAll(".vista").forEach(v => v.classList.toggle("activa", v.id === "v-" + b.dataset.v));
+  if (b.dataset.v === "patrones") cargarPatrones();
+});
+
+// ---- ajustes
+$("#umbral").value = cfg.umbral; $("#minimo").value = cfg.minimo;
+$("#sonido").checked = cfg.sonido; $("#pantalla").checked = cfg.pantalla;
+$("#hUmbral").textContent = cfg.umbral;
+$("#umbral").onchange = e => { cfg.umbral = Math.max(60, Math.min(99, +e.target.value || 80)); guardar("umbral", cfg.umbral); $("#hUmbral").textContent = cfg.umbral; actualizar(); };
+$("#minimo").onchange = e => { cfg.minimo = Math.max(10, +e.target.value || 30); guardar("minimo", cfg.minimo); actualizar(); };
+$("#sonido").onchange = e => { cfg.sonido = e.target.checked; guardar("sonido", cfg.sonido) };
+$("#pantalla").onchange = e => { cfg.pantalla = e.target.checked; guardar("pantalla", cfg.pantalla); pedirPantalla() };
+function botonNotif() {
+  const p = "Notification" in window ? Notification.permission : "no";
+  $("#btnNotif").textContent = p === "granted" ? "Activadas ✓" : p === "denied" ? "Bloqueadas" : p === "no" ? "No disponibles" : "Activar";
+}
+$("#btnNotif").onclick = async () => { if ("Notification" in window) await Notification.requestPermission(); botonNotif() };
+$("#btnProbar").onclick = () => avisar({ apuesta: "Prueba: así se ve una alerta", prob: .85, n: 412, situacion: "Ejemplo", cuota_minima: 1.18 });
+botonNotif();
+
+let wake = null;
+async function pedirPantalla() {
+  try {
+    if (cfg.pantalla && "wakeLock" in navigator && !wake) { wake = await navigator.wakeLock.request("screen"); wake.onrelease = () => wake = null }
+    if (!cfg.pantalla && wake) { wake.release(); wake = null }
+  } catch (e) {}
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { pedirPantalla(); actualizar() } });
+pedirPantalla();
+
+// ---- avisos
+let audio = null;
+function pitido() {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    [0, .18].forEach(t => { const o = audio.createOscillator(), g = audio.createGain();
+      o.frequency.value = 880; o.connect(g); g.connect(audio.destination);
+      g.gain.setValueAtTime(.2, audio.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + t + .15);
+      o.start(audio.currentTime + t); o.stop(audio.currentTime + t + .16) });
+  } catch (e) {}
+}
+function avisar(a) {
+  if (cfg.sonido) { pitido(); try { navigator.vibrate && navigator.vibrate([200, 100, 200]) } catch (e) {} }
+  if ("Notification" in window && Notification.permission === "granted") {
+    try { new Notification(`🏀 ${pct(a.prob)} · ${a.apuesta}`, { body: `${a.situacion}. ${a.n} casos. Cuota mínima ${a.cuota_minima}`, tag: a.id || "prueba" }) } catch (e) {}
+  }
+}
+
+// ---- en vivo
+async function actualizar() {
+  try {
+    const r = await fetch(`/api/nba/en-vivo?umbral=${cfg.umbral}&minimo=${cfg.minimo}`);
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || r.status);
+    datos = d; pintar(); $("#estado").textContent = "Actualizado " + new Date().toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" });
+  } catch (e) {
+    $("#estado").textContent = "Sin conexión";
+    if (!datos) $("#partidos").innerHTML = `<div class="vacio">No se pudo leer el marcador (${esc(e.message)}). Reintentando…</div>`;
+  }
+}
+
+function pintar() {
+  const h = datos.historial;
+  $("#avisoHist").innerHTML = h.partidos ? "" :
+    `<div class="aviso">Todavía no hay historial guardado, así que no se pueden calcular probabilidades.
+     En GitHub → Actions → «NBA historial» → <b>Run workflow</b> (tarda unos minutos).</div>`;
+  const alertas = datos.partidos.flatMap(p => p.alertas.map(a => ({ ...a, partido: p })));
+  for (const a of alertas) if (!vistas.has(a.id)) { vistas.add(a.id); avisar(a) }
+  guardar("vistas", [...vistas].slice(-300));
+  $("#alertas").innerHTML = alertas.length ? alertas.map(a => `
+    <div class="card alerta">
+      <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
+        <div><div class="apuesta">${esc(a.apuesta)}</div>
+          <div class="mut peq">${esc(a.partido.visita.abr)} @ ${esc(a.partido.local.abr)} · ${esc(a.situacion)}</div></div>
+        <div class="prob num">${pct(a.prob)}</div></div>
+      <div class="peq" style="margin-top:6px">${a.n} casos en el historial · cuota mínima <b class="num">${a.cuota_minima}</b>${val(a.validacion)}</div>
+    </div>`).join("") :
+    `<div class="card vacio">Sin alertas por ahora. Se revisa al terminar el 1.er cuarto, el medio tiempo y el 3.er cuarto.</div>`;
+  const orden = { in: 0, pre: 1, post: 2 };
+  const ps = [...datos.partidos].sort((a, b) => orden[a.estado] - orden[b.estado]);
+  $("#partidos").innerHTML = ps.length ? ps.map(tarjeta).join("") : `<div class="card vacio">Hoy no hay partidos.</div>`;
+  ps.forEach(p => p.lineas && conectarCalc(p));
+}
+
+function val(v) {
+  if (!v || v.prob_valid == null) return "";
+  return ` · temp. ${v.temporada}: <b>${pct(v.prob_valid)}</b> de ${v.n_valid}`;
+}
+
+function filaEquipo(e) {
+  return `<div class="eq">${e.logo ? `<img src="${esc(e.logo)}" alt="">` : ""}${esc(e.nombre)}
+    <span class="cuartos num">${e.cuartos.join(" · ")}</span></div><div class="pts num">${e.cuartos.length ? e.puntos : ""}</div>`;
+}
+
+function tarjeta(p) {
+  const chip = p.estado === "in" ? `<span class="chip vivo">● ${esc(p.detalle)}</span>`
+    : `<span class="chip">${esc(p.detalle)}</span>`;
+  let extra = "";
+  if (p.senales.length) extra += p.senales.map(s => `
+    <div class="senal"><div class="p num ${s.n >= cfg.minimo && s.prob >= cfg.umbral / 100 ? "si" : "no"}">${pct(s.prob)}</div>
+      <div>${esc(s.apuesta)}<div class="mut peq">${esc(s.situacion)} · ${s.n} casos · cuota mín. ${s.cuota_minima ?? "—"}${val(s.validacion)}</div></div></div>`).join("");
+  if (p.lineas) {
+    const L = p.lineas, f = (o, nombre) => `<div>${nombre}</div>
+      <div>Más de <b class="num">${o.mas ?? "—"}</b> <span class="mut num">${pct(o.prob_mas)}</span></div>
+      <div>Menos de <b class="num">${o.menos ?? "—"}</b> <span class="mut num">${pct(o.prob_menos)}</span></div>`;
+    extra += `<div class="senal" style="display:block">
+      <div><b>Líneas de puntos ≥ ${cfg.umbral}%</b> <span class="mut peq">desde el ${esc(L.corte)}</span></div>
+      <div class="lineas">${f(L.partido, "Partido")}${f(L.equipos.local, esc(p.local.abr))}${f(L.equipos.visita, esc(p.visita.abr))}</div>
+      <div class="mut peq" style="margin-top:4px">Si tu casa ofrece una línea de «más» por debajo, o de «menos» por encima, la probabilidad es aún mayor.</div>
+      <div class="calc"><select id="c-tipo-${p.id}"><option value="partido">Partido</option>
+          <option value="local">${esc(p.local.abr)}</option><option value="visita">${esc(p.visita.abr)}</option></select>
+        <input id="c-linea-${p.id}" type="number" step="0.5" inputmode="decimal" placeholder="Línea en vivo">
+        <span class="res num" id="c-res-${p.id}"></span></div></div>`;
+  }
+  return `<div class="card"><div style="display:flex;justify-content:space-between;margin-bottom:6px">${chip}
+    ${p.linea ? `<span class="mut peq">O/U ${p.linea} ${esc(p.favorito)}</span>` : ""}</div>
+    <div class="marcador">${filaEquipo(p.visita)}${filaEquipo(p.local)}</div>${extra}</div>`;
+}
+
+// Calculadora: probabilidad histórica de pasar o no una línea que el usuario ve en su casa de apuestas.
+function conectarCalc(p) {
+  const tipo = $("#c-tipo-" + p.id), lin = $("#c-linea-" + p.id), res = $("#c-res-" + p.id);
+  const g = lineasVivas[p.id]; if (g) { tipo.value = g.t; lin.value = g.l }
+  const calc = () => {
+    const o = tipo.value === "partido" ? p.lineas.partido : p.lineas.equipos[tipo.value];
+    const x = parseFloat(lin.value); lineasVivas[p.id] = { t: tipo.value, l: lin.value }; guardar("lineasVivas", lineasVivas);
+    if (isNaN(x)) { res.textContent = ""; return }
+    let n = 0, mas = 0, menos = 0;
+    for (const [r, c] of Object.entries(o.restantes)) { n += c; const tot = o.actual + +r; if (tot > x) mas += c; if (tot < x) menos += c }
+    res.innerHTML = n ? `Más: <b>${pct(mas / n)}</b> · Menos: <b>${pct(menos / n)}</b> <span class="mut">(${n})</span>` : "Sin datos";
+  };
+  tipo.onchange = calc; lin.oninput = calc; calc();
+}
+
+// ---- patrones
+async function cargarPatrones() {
+  const d = await (await fetch(`/api/nba/patrones?umbral=${cfg.umbral}&minimo=${cfg.minimo}`)).json();
+  const h = d.historial;
+  $("#resHist").textContent = h.partidos ? `${h.partidos} partidos (temporadas ${Object.keys(h.temporadas).join(", ")})` +
+    (h.actualizado ? `, actualizado ${h.actualizado.slice(0, 10)}` : "") : "aún no hay historial";
+  if (!d.patrones.length) { $("#tablaPatrones").innerHTML = `<div class="card vacio">Ningún patrón llega a ${cfg.umbral}% con ${cfg.minimo}+ casos.</div>`; return }
+  const grupos = {};
+  d.patrones.forEach(p => (grupos[p.titulo] = grupos[p.titulo] || []).push(p));
+  $("#tablaPatrones").innerHTML = Object.entries(grupos).map(([t, ps]) => `
+    <h2>${esc(t)}</h2><div class="card" style="padding:6px 12px"><table>
+      <tr><th>Momento</th><th>Ventaja / ritmo</th><th class="n">Prob.</th><th class="n">Casos</th><th class="n">Cuota mín.</th><th class="n">Validación</th></tr>
+      ${ps.map(p => `<tr><td>${esc(p.corte)}</td><td>${esc(p.tramo)}</td><td class="n"><b>${pct(p.prob)}</b></td>
+        <td class="n">${p.n}</td><td class="n">${p.cuota_minima}</td>
+        <td class="n">${p.validacion && p.validacion.prob_valid != null ? pct(p.validacion.prob_valid) + ` (${p.validacion.n_valid})` : "—"}</td></tr>`).join("")}
+    </table></div>`).join("");
+}
+
+actualizar();
+setInterval(() => { if (!document.hidden) actualizar() }, 45000);
+</script>
+</body>
+</html>
