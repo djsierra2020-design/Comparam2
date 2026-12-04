@@ -101,7 +101,7 @@
 </head>
 <body>
 <header class="app-top">
-  <h1>Landings IA <small>v2</small></h1>
+  <h1>Landings IA <small id="verApp"></small></h1>
   <button class="b" id="btnInstalar" hidden title="Instalar como app">⬇ <span class="txt">Instalar app</span></button>
   <button class="b ico" id="btnRegen" title="Generar otra versión con los mismos datos" disabled>⟳</button>
   <button class="b pri" id="btnNuevo" title="Nueva landing: limpia el formulario y la vista previa">＋ <span class="txt">Nuevo</span></button>
@@ -266,7 +266,8 @@
       <div class="hint" id="pbWebInfo">La app lee el sitio y la IA usa sus servicios, datos y reseñas reales. Sus fotos pueden ir en la galería.</div>
       <div class="refs" id="pbWebFotos"></div>
       <div class="chk"><label><input type="checkbox" id="pb_usarFotosWeb" name="usarFotosWeb" checked> Usar fotos del sitio en las landings</label></div>
-      <label class="l" for="pb_resenas">Reseñas reales <small>(una por línea: «texto — Nombre — estrellas», ej. «… — María G. — 4»; se muestran tal cual, máx. 3)</small></label>
+      <label class="l" for="pb_resenas">Reseñas reales <small>(«texto — Nombre — estrellas», ej. «… — María G. — 4». Una por línea, o separadas por una línea en blanco si ocupan varias líneas. Máx. 3)</small></label>
+      <div class="hint" id="pbResInfo"></div>
       <textarea id="pb_resenas" name="resenas" placeholder="Llegaron el mismo día y el portón quedó como nuevo. — María G. — 5&#10;Muy profesionales, aunque tardaron un poco en llegar. — Carlos R. — 4"></textarea>
       <div class="fila">
         <div><label class="l" for="pb_calif">Calificación real <small>(opcional)</small></label><input type="text" id="pb_calif" name="calificacion" placeholder="ej. 4.7 en Google · 132 reseñas"></div>
@@ -395,6 +396,7 @@ const MODELOS = {
     hint: 'Créala en <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>. Claude cobra por uso (pocos centavos por landing).' }
 };
 
+const VERSION = "2.8 · 4 dic";
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 function avisar(t, tipo = "") { const e = $("#estado"); e.textContent = t; e.className = "estado " + tipo; }
 function reducirImagen(file) {
@@ -746,9 +748,16 @@ function abrirPlaybook(nuevo) {
   const f = $("#pbForm");
   for (const k of PB_CAMPOS) { const el = f.elements[k]; if (!el) continue; if (el.type === "checkbox") el.checked = !!pbTmp[k]; else el.value = pbTmp[k] ?? (el.tagName === "SELECT" ? el.options[0].value : ""); }
   $("#pbBorrar").hidden = nuevo;
-  pintarPbImgs(); pintarPbWeb();
+  pintarPbImgs(); pintarPbWeb(); pintarPbResenas();
   $("#dlgPlaybook").showModal();
 }
+function pintarPbResenas() {
+  const r = parseResenas($("#pb_resenas").value);
+  $("#pbResInfo").innerHTML = r.length
+    ? `✅ ${r.length} reseña${r.length === 1 ? "" : "s"} reconocida${r.length === 1 ? "" : "s"}${r.length > 3 ? " (se muestran las 3 primeras)" : ""}: ` + r.slice(0, 3).map(x => `<b>${esc(x.nombre || "sin nombre")}</b>${x.estrellas ? " " + "★".repeat(x.estrellas) : " (sin estrellas)"}`).join(" · ")
+    : "Sin reseñas: la landing mostrará tarjetas de plantilla para completar.";
+}
+$("#pb_resenas").addEventListener("input", pintarPbResenas);
 function pintarPbWeb() {
   const st = pbTmp?.sitio;
   $("#pbWebInfo").textContent = st?.texto
@@ -946,8 +955,11 @@ const TXT = {
 };
 /* Reseñas reales del Playbook: una por línea, «texto — Nombre». */
 function parseResenas(txt) {
-  return String(txt || "").split("\n").map(l => l.trim()).filter(l => l.length > 8).map(l => {
-    const partes = l.split(/\s+[—–-]\s+/);
+  txt = String(txt || "").replace(/\r/g, "");
+  // Con líneas en blanco, cada bloque es una reseña (puede ocupar varias líneas); si no, una por línea.
+  const bloques = /\n\s*\n/.test(txt) ? txt.split(/\n\s*\n/).map(b => b.replace(/\s*\n\s*/g, " ")) : txt.split("\n");
+  return bloques.map(l => l.trim()).filter(l => l.length > 8).map(l => {
+    const partes = l.split(/\s+[—–|-]\s+|\s*\|\s*/);
     let estrellas = 0, nombre = "";
     const ult = partes.length > 1 ? partes[partes.length - 1].trim() : "";
     if (/^[1-5](?:[.,]\d)?\s*(?:★|estrellas?|stars?)?$/i.test(ult)) { estrellas = Math.round(parseFloat(ult.replace(",", "."))); partes.pop(); }
@@ -1162,8 +1174,8 @@ function cssKit(k) {
 .lp-dark h2{color:#fff}
 .lp-lead{font-size:clamp(18px,2vw,21px);color:var(--mut)}
 .lp-dark .lp-lead{color:#c9cfdd}
-.lp-gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:36px 0}
-.lp-gal img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px}
+.lp-gal{columns:3 240px;column-gap:16px;margin:36px 0}
+.lp-gal img{width:100%;height:auto;border-radius:12px;margin:0 0 16px;break-inside:avoid}
 .lp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px;margin:30px 0 34px}
 .lp-card{background:#fff;border:1px solid var(--ln);border-radius:16px;padding:28px;margin:0;box-shadow:0 6px 18px -12px rgba(16,24,40,.25)}
 .lp-card p{color:var(--mut);margin:0}
@@ -1204,7 +1216,7 @@ function cssKit(k) {
 .lp-ul li{display:flex;gap:10px;margin:7px 0;color:var(--mut)}
 .lp-ul li::before{content:"✓";color:var(--b);font-weight:800}
 .lp-cols{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
-.lp-cols img{border-radius:14px;width:100%;object-fit:cover}
+.lp-cols img{border-radius:14px;width:100%;height:auto}
 .lp-cols:has(>:only-child){grid-template-columns:1fr;max-width:820px;margin:0 auto}
 .lp-cols .lp-eyebrow{text-align:left}
 /* Fotos del equipo: completas, sin recortar (proporción original) */
@@ -1258,7 +1270,7 @@ ${u ? `
 .lp-hero li::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--b);flex:none}
 .lp-hero .lp-btn-out{border-width:3px}
 .lp-form{border-radius:10px;border-top:8px solid var(--b)}
-.lp-form label>span{text-transform:uppercase;letter-spacing:.06em;font-weight:600;font-size:15px}
+.lp-form label>span{text-transform:uppercase;letter-spacing:.06em;font-weight:600;font-size:12.5px}
 .lp-form input[type=text],.lp-form input[type=tel],.lp-form input[type=email],.lp-form textarea,.lp-form select{background:#f7f7f8}
 .lp-trust{border-top:0;background:#f4f4f5;border-bottom:1px solid var(--ln)}
 .lp-trust li{color:#111;gap:14px}
@@ -1307,14 +1319,31 @@ ${u ? `
 .lp-form label{margin:0 0 12px;font-size:15px}
 .lp-form label span{margin-bottom:5px}
 .lp-form input[type=text],.lp-form input[type=tel],.lp-form input[type=email],.lp-form textarea,.lp-form select{padding:12px 14px;font-size:16px}
-.lp-f2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.lp-f2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+/* Formulario compacto: menos ancho y menos aire (mismos campos) */
+.lp-hero-g{grid-template-columns:minmax(0,1fr) minmax(300px,400px);gap:48px}
+.lp .lp-form{padding:20px 20px 18px;border-radius:16px;box-shadow:0 20px 44px -24px rgba(0,0,0,.5)}
+.lp .lp-form-t{font-size:19px;line-height:1.25;margin:0 0 4px}
+.lp .lp-form-s{font-size:14px;line-height:1.4;margin:0 0 10px}
+.lp .lp-form label{margin:0 0 8px;font-size:13.5px}
+.lp .lp-form label span{margin-bottom:3px}
+.lp .lp-form small{font-size:12.5px}
+.lp .lp-form input[type=text],.lp .lp-form input[type=tel],.lp .lp-form input[type=email],.lp .lp-form textarea,.lp .lp-form select{padding:8px 11px;font-size:16px;line-height:1.3;border-radius:7px;border-width:1px}
+.lp .lp-form textarea{min-height:0}
+.lp .lp-form select{height:39px;padding-top:0;padding-bottom:0}
+.lp .lp-det{margin:0 0 8px}
+.lp .lp-det summary{font-size:13.5px;margin-bottom:6px}
+.lp .lp-form .lp-acepto{font-size:12px;margin-bottom:10px}
+.lp .lp-form .lp-btn-full{min-height:44px;padding:11px;font-size:16px}
+.lp .lp-form-n{font-size:12.5px;margin-top:8px}
+.lp .lp-form-msg{font-size:13px;padding:8px 10px;margin-bottom:8px}
 .lp-det{margin:0 0 12px}
 .lp-det summary{font-size:15px}
 .lp-form .lp-err{border-color:#dc2626;box-shadow:0 0 0 3px #dc262622}
 .lp-form .lp-acepto input.lp-err{outline:2px solid #dc2626}
 .lp-form-msg{background:#fef3f2;color:#b42318;border-radius:8px;padding:10px 12px;font-size:14px;font-weight:600;margin:0 0 12px}
 .lp-card-foto{padding:0;overflow:hidden}
-.lp-card-foto img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.lp-card-foto img{width:100%;height:auto;aspect-ratio:auto;object-fit:contain;background:var(--soft)}
 .lp-card-foto>:not(img){margin-left:20px;margin-right:20px}
 .lp-card-foto>h3{margin-top:16px}
 .lp-card-foto>:last-child{margin-bottom:20px}
@@ -1381,7 +1410,7 @@ function htmlFormulario(ctx, f = {}) {
   const ops = !ctx.desplegable ? [] : opsIA.length ? opsIA
     : ctx.servicioPrincipal ? [ctx.servicioPrincipal, T.otro] : ctx.servicios.length ? [...ctx.servicios, T.otro] : [];
   const priv = ctx.privacidad || "#privacidad";
-  const det = `<label><span>${esc(f.pregunta || T.msg)}</span><textarea name="mensaje" rows="3" placeholder="${esc(f.ejemplo || "")}"></textarea></label>`;
+  const det = `<label><span>${esc(f.pregunta || T.msg)}</span><textarea name="mensaje" rows="2" placeholder="${esc(f.ejemplo || "")}"></textarea></label>`;
   return `<form id="lp-form" class="lp-form" data-lp="form" novalidate>
     <h2 class="lp-form-t">${esc(f.titulo || "Solicita tu presupuesto")}</h2>
     ${f.subtitulo ? `<p class="lp-form-s">${esc(f.subtitulo)}</p>` : ""}
@@ -1408,6 +1437,9 @@ function recortar(frag) {
   lim(".lp-hero-txt > ul", 4); lim(".lp-trust ul", 4); lim(".lp-sig", 4); lim(".lp-grid", 4); lim(".lp-steps", 4);
   lim(".lp-ul", 3); lim(".lp-areas", 8);
   [...t.content.querySelectorAll("details.lp-faq")].slice(5).forEach(x => x.remove());
+  t.content.querySelectorAll(".lp-testi, .lp-stars, blockquote").forEach(el => {
+    const sec = el.closest("section"); if (sec && !sec.classList.contains("lp-hero")) sec.replaceWith(document.createComment("RESENAS")); else el.remove();
+  });
   return t.innerHTML;
 }
 /* Sección de reseñas: solo reseñas reales. Las del Playbook van tal cual; las que la IA tome del
@@ -1979,7 +2011,8 @@ function pintarProyectos() {
 }
 $("#btnGuardar").onclick = () => {
   const L = LS.get("lp_proyectos", []);
-  const p = { id: estado.id || uid(), cliId: estado.cliId, nombre: estado.nombre, fecha: Date.now(), params: estado.params, tipo: estado.tipo, frag: estado.frag, datos: estado.datos, galeria: estado.galeria || [], html: htmlActual() };
+  const p = { id: estado.id || uid(), cliId: estado.cliId, nombre: estado.nombre, fecha: Date.now(), params: estado.params, tipo: estado.tipo, version: VERSION,
+    frag: estado.tipo === "kit" ? fragActual() : estado.frag, /* incluye lo editado a mano */ datos: estado.datos, galeria: estado.galeria || [], html: htmlActual() };
   estado.id = p.id;
   const i = L.findIndex(x => x.id === p.id); if (i >= 0) L.splice(i, 1);
   L.unshift(p);
@@ -1994,7 +2027,11 @@ $("#tProy").addEventListener("click", e => {
   } else if (e.target.dataset.abrir) {
     const p = L.find(x => x.id === e.target.dataset.abrir); if (!p) return;
     ponerParams(p.params); estadoH1 = p.params.h1 || ""; galeria = p.galeria || []; pintarImgsLanding();
-    estado = { id: p.id, tipo: p.tipo, frag: p.frag, datos: p.datos, html: p.html, ctx: construirCtx(cli(), p.params), params: p.params, nombre: p.nombre, cliId: p.cliId };
+    const ctxG = construirCtx(cli(), p.params);
+    // Las landings con diseño (kit) se rearman con el diseño ACTUAL de la app; lo editado a mano va en su fragmento.
+    const html = p.tipo === "kit" && p.frag ? ensamblar(p.frag, p.datos, ctxG) : p.html;
+    estado = { id: p.id, tipo: p.tipo, frag: p.frag, datos: p.datos, html, ctx: ctxG, params: p.params, nombre: p.nombre, cliId: p.cliId };
+    p.html = html;
     pintar(p.html); verTab("prev"); avisar(`Abierta «${p.nombre}».`, "ok");
   }
 });
@@ -2029,6 +2066,7 @@ $("#btnInstalar").onclick = async () => { if (!pedidoInstalar) return; pedidoIns
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
 
 /* Inicio */
+$("#verApp").textContent = "v" + VERSION;
 opcionesEstilo($("#estilo")); opcionesEstilo($("#pb_estilo"));
 $("#proveedor").value = LS.get("lp_proveedor", "gemini");
 actualizarProveedor(false);
