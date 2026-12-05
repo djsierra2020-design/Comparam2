@@ -23,3 +23,21 @@ services:
       - path: /*
         name: Cache-Control
         value: no-cache
+
+  # «Staking Club» (carpeta staking/): versión de prueba con datos de ejemplo.
+  # En el plan gratis la base se borra al reiniciar y vuelve a los datos de ejemplo.
+  - type: web
+    name: staking-club
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn "staking.app:create_app()" --bind 0.0.0.0:$PORT --workers 1 --threads 4
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: STAKING_DEMO
+        value: "1"
+      - key: STAKING_DB
+        value: /tmp/staking.db
+      - key: STAKING_SECRET_KEY
+        generateValue: true

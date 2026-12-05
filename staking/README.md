@@ -46,6 +46,15 @@ flask --app staking.app:create_app crear-admin
 Variables de entorno: `STAKING_DB` (ruta de la base SQLite; por defecto `staking/instancia/staking.db`) y
 `STAKING_SECRET_KEY` (obligatoria en producción para que las sesiones no se cierren al reiniciar).
 
+## Versión de prueba en Render
+
+En Render: **New → Web Service** → repositorio `Comparam2` → rama `ccr-e193535f-u0q953`.
+Build command `pip install -r requirements.txt`; start command
+`gunicorn "staking.app:create_app()" --bind 0.0.0.0:$PORT --workers 1 --threads 4`;
+variables `STAKING_DEMO=1`, `STAKING_DB=/tmp/staking.db` y `STAKING_SECRET_KEY` (cualquier texto largo).
+Con `STAKING_DEMO=1` la app arranca con los datos de ejemplo. En el plan gratis la base se borra al
+reiniciar, así que sirve solo para probar.
+
 ## Pruebas
 
 ```bash

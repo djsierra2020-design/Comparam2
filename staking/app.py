@@ -41,7 +41,11 @@ def create_app(config: dict | None = None) -> Flask:
                                  tipo=lambda t: TIPOS.get(t, t))
     app.jinja_env.globals.update(precio=s.precio)
 
-    conectar(app.config["BASE_DATOS"]).close()   # crea las tablas una vez al arrancar
+    inicial = conectar(app.config["BASE_DATOS"])   # crea las tablas una vez al arrancar
+    if os.environ.get("STAKING_DEMO") and not inicial.execute("SELECT COUNT(*) FROM usuarios").fetchone()[0]:
+        from .demo import cargar_demo   # versión de prueba: arranca con datos de ejemplo
+        cargar_demo(inicial)
+    inicial.close()
 
     def con():
         """Una conexión por petición (el servidor atiende varias a la vez)."""
