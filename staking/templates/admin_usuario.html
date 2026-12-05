@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "_macros.html" import tabla_movimientos %}
+{% block titulo %}{{ u.nombre }}{% endblock %}
+{% block contenido %}
+<section class="caja">
+  <h1>{{ u.nombre }}</h1>
+  <p class="tenue">{{ u.email }} · {{ u.rol }} · desde {{ u.creado[:10] }}{% if not u.activo %} · <b>inactivo</b>{% endif %}</p>
+  <div class="cifras"><div><small>Saldo</small><b>{{ saldo|creditos }} cr</b></div></div>
+</section>
+
+{% if u.rol != 'admin' %}
+<section class="caja">
+  <h2>Créditos</h2>
+  <p class="tenue">Carga créditos solo cuando hayas recibido el dinero, y retíralos cuando lo hayas pagado.
+    Cada movimiento queda registrado y no se puede borrar.</p>
+  <div class="dos">
+    <form method="post">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="accion" value="cargar">
+      <label>Cargar <input type="number" name="monto" min="1" required></label>
+      <label>Nota <input name="nota" placeholder="Ej.: Nequi ref. 1234"></label>
+      <button>Cargar créditos</button>
+    </form>
+    <form method="post" onsubmit="return confirm('¿Retirar estos créditos?')">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="accion" value="retirar">
+      <label>Retirar <input type="number" name="monto" min="1" max="{{ saldo }}" required></label>
+      <label>Nota <input name="nota" placeholder="Ej.: transferencia Bancolombia"></label>
+      <button class="peligro">Retirar créditos</button>
+    </form>
+  </div>
+</section>
+
+<section class="caja">
+  <h2>Cuenta</h2>
+  {% if j %}
+  <p>Jugador «{{ j.apodo }}»{% if j.pais %} · {{ j.pais }}{% endif %}
+    {% if j.enlace %} · <a href="{{ j.enlace }}" target="_blank" rel="noopener noreferrer">resultados externos ↗</a>{% endif %}
+    · <a href="{{ url_for('ver_jugador', uid=u.id) }}">perfil público</a></p>
+  <form method="post" class="enlinea">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    {% if j.verificado %}<button name="accion" value="desverificar" class="peligro">Quitar verificación</button>
+    {% else %}<button name="accion" value="verificar">Verificar jugador</button>{% endif %}
+  </form>
+  {% endif %}
+  <form method="post" class="enlinea">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    {% if u.activo %}<button name="accion" value="desactivar" class="peligro">Desactivar usuario</button>
+    {% else %}<button name="accion" value="activar">Activar usuario</button>{% endif %}
+  </form>
+</section>
+{% endif %}
+
+<section class="caja"><h2>Movimientos</h2>{{ tabla_movimientos(movimientos) }}</section>
+{% endblock %}

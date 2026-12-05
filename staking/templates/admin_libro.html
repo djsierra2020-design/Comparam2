@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "_macros.html" import tabla_movimientos %}
+{% block titulo %}Libro de créditos{% endblock %}
+{% block contenido %}
+<section class="caja">
+  <h1>Libro de créditos</h1>
+  <p class="tenue">Cada transacción mueve créditos entre cuentas y suma cero. «caja» es el dinero real que
+    recibiste o pagaste; «custodia:N» es lo retenido de la oferta N; «u:N» es el saldo del usuario N.
+    Nada de este libro se puede editar ni borrar.</p>
+  {{ tabla_movimientos(movimientos, con_cuenta=true) }}
+</section>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block titulo %}Mi perfil{% endblock %}
+{% block contenido %}
+<section class="caja estrecha">
+  <h1>Mi perfil de jugador</h1>
+  <p>{% if j.verificado %}<span class="etiqueta liquidada">✔ Verificado</span>
+     {% else %}<span class="etiqueta reportada">Pendiente de verificación</span>{% endif %}
+     · <a href="{{ url_for('ver_jugador', uid=j.usuario_id) }}">Ver mi perfil público</a></p>
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Apodo <input name="apodo" value="{{ j.apodo }}" required></label>
+    <label>País <input name="pais" value="{{ j.pais }}"></label>
+    <label>Sobre mí <textarea name="bio" rows="4">{{ j.bio }}</textarea></label>
+    <label>Enlace a mis resultados (Hendon Mob, SharkScope, etc.)
+      <input type="url" name="enlace" value="{{ j.enlace }}" placeholder="https://..."></label>
+    <button>Guardar</button>
+  </form>
+</section>
+{% endblock %}

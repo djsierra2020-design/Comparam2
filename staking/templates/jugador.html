@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_macros.html" import tarjeta_oferta %}
+{% block titulo %}{{ j.apodo }}{% endblock %}
+{% block contenido %}
+<section class="caja">
+  <h1>{{ j.apodo }}{% if j.verificado %} <span class="etiqueta liquidada">✔ Verificado</span>{% endif %}</h1>
+  <p class="tenue">{{ j.nombre }}{% if j.pais %} · {{ j.pais }}{% endif %}</p>
+  {% if j.bio %}<p>{{ j.bio }}</p>{% endif %}
+  {% if j.enlace %}<p><a href="{{ j.enlace }}" target="_blank" rel="noopener noreferrer">Ver resultados externos ↗</a></p>{% endif %}
+  <div class="cifras">
+    <div><small>Torneos</small><b>{{ historial.jugados }}</b></div>
+    <div><small>Con premio</small><b>{{ historial.cobrados }}</b></div>
+    <div><small>Buy-ins</small><b>{{ historial.buyins|creditos }}</b></div>
+    <div><small>Premios</small><b>{{ historial.premios|creditos }}</b></div>
+    <div><small>ROI</small><b>{{ historial.roi ~ ' %' if historial.roi is not none else '—' }}</b></div>
+  </div>
+</section>
+
+{% if abiertas %}
+<section class="caja"><h2>Ofertas abiertas</h2>
+  <div class="rejilla">{% for o in abiertas %}{{ tarjeta_oferta(o) }}{% endfor %}</div>
+</section>
+{% endif %}
+
+<section class="caja"><h2>Historial en la app</h2>
+  {% if historial.torneos %}
+  <div class="tabla"><table>
+    <tr><th>Fecha</th><th>Torneo</th><th class="num">Buy-in</th><th class="num">Premio</th></tr>
+    {% for t in historial.torneos %}
+    <tr><td>{{ t.fecha }}</td><td><a href="{{ url_for('ver_oferta', oid=t.id) }}">{{ t.torneo }}</a></td>
+        <td class="num">{{ t.buyin|creditos }}</td><td class="num">{{ t.premio|creditos }}</td></tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<p class="tenue">Todavía no tiene torneos liquidados en la app.</p>{% endif %}
+</section>
+{% endblock %}

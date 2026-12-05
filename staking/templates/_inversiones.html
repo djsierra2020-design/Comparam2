@@ -1,0 +1,13 @@
+<div class="tabla"><table>
+  <tr><th>Torneo</th><th>Jugador</th><th>Estado</th><th class="num">%</th><th class="num">Pagado</th><th class="num">Cobrado</th></tr>
+  {% for i in inversiones %}
+  <tr>
+    <td><a href="{{ url_for('ver_oferta', oid=i.id) }}">{{ i.torneo }}</a><div class="tenue">{{ i.fecha }}</div></td>
+    <td>{{ i.apodo }}</td>
+    <td><span class="etiqueta {{ i.estado }}">{{ i.estado|estado }}</span></td>
+    <td class="num">{{ i.porcentaje }} %</td>
+    <td class="num">{{ i.costo|creditos }}</td>
+    <td class="num">{% if i.estado == 'liquidada' %}{{ ((i.premio or 0) * i.porcentaje // 100)|creditos }}{% elif i.estado == 'cancelada' %}devuelto{% else %}—{% endif %}</td>
+  </tr>
+  {% endfor %}
+</table></div>

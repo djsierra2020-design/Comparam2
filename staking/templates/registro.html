@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block titulo %}Registro{% endblock %}
+{% block contenido %}
+<section class="caja estrecha">
+  <h1>Crear cuenta</h1>
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <fieldset class="opciones">
+      <label><input type="radio" name="rol" value="inversor" {{ 'checked' if f.get('rol') != 'jugador' }}> Quiero invertir en jugadores</label>
+      <label><input type="radio" name="rol" value="jugador" {{ 'checked' if f.get('rol') == 'jugador' }}> Soy jugador y quiero vender acción</label>
+    </fieldset>
+    <label>Nombre <input name="nombre" value="{{ f.get('nombre', '') }}" required></label>
+    <label>Correo <input type="email" name="email" value="{{ f.get('email', '') }}" required></label>
+    <label>Contraseña <input type="password" name="clave" minlength="6" required></label>
+    <button>Crear cuenta</button>
+  </form>
+  <p class="tenue">¿Ya tienes cuenta? <a href="{{ url_for('entrar') }}">Entra</a></p>
+</section>
+{% endblock %}

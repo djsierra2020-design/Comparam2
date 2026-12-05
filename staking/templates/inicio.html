@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_macros.html" import tarjeta_oferta %}
+{% block titulo %}Inicio{% endblock %}
+{% block contenido %}
+{% if yo.rol == 'jugador' %}
+<section class="caja">
+  <div class="fila">
+    <h2>Mis torneos</h2>
+    {% if perfil.verificado %}<a class="boton" href="{{ url_for('nueva_oferta') }}">+ Vender acción</a>{% endif %}
+  </div>
+  {% if not perfil.verificado %}
+    <p class="aviso info">Tu perfil está pendiente de verificación. Completa tu <a href="{{ url_for('perfil') }}">perfil</a>
+      (con un enlace a tus resultados) y el administrador lo revisará para que puedas publicar.</p>
+  {% endif %}
+  <div class="rejilla">{% for o in mis_ofertas|reverse %}{{ tarjeta_oferta(o) }}{% else %}<p class="tenue">Aún no has publicado torneos.</p>{% endfor %}</div>
+</section>
+{% endif %}
+
+<section class="caja">
+  <h2>Ofertas abiertas</h2>
+  <div class="rejilla">
+    {% for o in abiertas if o.jugador_id != yo.id %}{{ tarjeta_oferta(o) }}
+    {% else %}<p class="tenue">No hay ofertas abiertas en este momento.</p>{% endfor %}
+  </div>
+</section>
+
+{% if inversiones %}
+<section class="caja">
+  <div class="fila"><h2>Mis inversiones recientes</h2><a href="{{ url_for('cuenta') }}">Ver todas</a></div>
+  {% include "_inversiones.html" %}
+</section>
+{% endif %}
+{% endblock %}

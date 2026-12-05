@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block titulo %}Usuarios{% endblock %}
+{% block contenido %}
+<section class="caja">
+  <h1>Usuarios</h1>
+  <div class="tabla"><table>
+    <tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th class="num">Saldo</th></tr>
+    {% for u in usuarios %}
+    <tr>
+      <td><a href="{{ url_for('admin_usuario', uid=u.id) }}">{{ u.nombre }}</a>{% if u.apodo and u.apodo != u.nombre %} <span class="tenue">({{ u.apodo }})</span>{% endif %}</td>
+      <td>{{ u.email }}</td>
+      <td>{{ u.rol }}</td>
+      <td>{% if not u.activo %}<span class="etiqueta cancelada">Inactivo</span>
+          {% elif u.rol == 'jugador' and not u.verificado %}<span class="etiqueta reportada">Sin verificar</span>
+          {% else %}Activo{% endif %}</td>
+      <td class="num">{{ u.saldo|creditos }}</td>
+    </tr>
+    {% endfor %}
+  </table></div>
+</section>
+{% endblock %}

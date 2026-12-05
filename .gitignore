@@ -7,3 +7,4 @@ resultados*.csv
 .playwright/
 /sitio/
 /landing_dist/
+/staking/instancia/

@@ -20,6 +20,11 @@ y avisa a Render cada vez que cambia `main`. Requiere guardar el *Deploy Hook* d
 
 El plan gratis se «duerme» si nadie lo usa; la primera búsqueda después puede tardar ~1 minuto.
 
+## Staking Club (carpeta `staking/`)
+
+App aparte para vender acciones (porcentajes) de jugadores de poker en torneos, pagadas con créditos
+que carga el administrador. Ver [`staking/README.md`](staking/README.md).
+
 ## Mis gastos (`/gastos`)
 
 App de gastos personales para responder «¿en qué se me va la plata?». Ábrela en

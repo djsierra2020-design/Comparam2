@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block titulo %}Vender acción{% endblock %}
+{% block contenido %}
+<section class="caja estrecha">
+  <h1>Vender acción en un torneo</h1>
+  {% if not perfil.verificado %}
+    <p class="aviso info">Tu perfil aún no está verificado; podrás publicar cuando el administrador lo apruebe.</p>
+  {% endif %}
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Torneo <input name="torneo" value="{{ f.get('torneo', '') }}" placeholder="Main Event ..." required></label>
+    <label>Lugar <input name="lugar" value="{{ f.get('lugar', '') }}" placeholder="Casino, ciudad u online"></label>
+    <label>Fecha <input type="date" name="fecha" value="{{ f.get('fecha', '') }}" required></label>
+    <label>Buy-in (créditos) <input type="number" name="buyin" min="1" value="{{ f.get('buyin', '') }}" required></label>
+    <label>Porcentaje a la venta <input type="number" name="porcentaje" min="1" max="100" value="{{ f.get('porcentaje', '') }}" required></label>
+    <label>Markup (1 = sin sobreprecio; 1,2 = 20 % más)
+      <input name="markup" inputmode="decimal" value="{{ f.get('markup', '') }}" required></label>
+    <p class="tenue">Ejemplo: buy-in 1.000.000 y markup 1,2 → cada 1 % cuesta 12.000 créditos.</p>
+    <button>Publicar</button>
+  </form>
+</section>
+{% endblock %}

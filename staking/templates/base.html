@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google" content="notranslate">
+<title>{% block titulo %}Staking Club{% endblock %} · Staking Club</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
+</head>
+<body>
+<header class="barra">
+  <a class="marca" href="{{ url_for('inicio') }}">♠ Staking Club</a>
+  {% if yo %}
+  <nav>
+    {% if yo.rol == 'admin' %}
+      <a href="{{ url_for('admin') }}">Panel</a>
+      <a href="{{ url_for('admin_usuarios') }}">Usuarios</a>
+      <a href="{{ url_for('admin_libro') }}">Libro</a>
+    {% else %}
+      <a href="{{ url_for('inicio') }}">Ofertas</a>
+      {% if yo.rol == 'jugador' %}<a href="{{ url_for('perfil') }}">Mi perfil</a>{% endif %}
+      <a href="{{ url_for('cuenta') }}" class="saldo">{{ mi_saldo|creditos }} cr</a>
+    {% endif %}
+    <form method="post" action="{{ url_for('salir') }}" class="enlinea">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><button class="enlace">Salir</button>
+    </form>
+  </nav>
+  {% endif %}
+</header>
+<main>
+  {% for cat, msg in get_flashed_messages(with_categories=true) %}
+    <p class="aviso {{ cat }}">{{ msg }}</p>
+  {% endfor %}
+  {% block contenido %}{% endblock %}
+</main>
+<footer>Los créditos se cargan y se retiran solo a través del administrador.</footer>
+</body>
+</html>

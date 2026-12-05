@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block titulo %}{{ o.torneo }}{% endblock %}
+{% block contenido %}
+{% set disponible = o.porcentaje - o.vendido %}
+<section class="caja">
+  <div class="fila">
+    <h1>{{ o.torneo }}</h1>
+    <span class="etiqueta {{ o.estado }}">{{ o.estado|estado }}</span>
+  </div>
+  <p class="tenue">
+    <a href="{{ url_for('ver_jugador', uid=o.jugador_id) }}">{{ o.apodo }}{% if o.verificado %} ✔{% endif %}</a>
+    · {{ o.fecha }}{% if o.lugar %} · {{ o.lugar }}{% endif %}
+  </p>
+  <div class="cifras">
+    <div><small>Buy-in</small><b>{{ o.buyin|creditos }}</b></div>
+    <div><small>Markup</small><b>{{ o.markup|markup }}</b></div>
+    <div><small>Precio del 1 %</small><b>{{ precio(o.buyin, o.markup, 1)|creditos }}</b></div>
+    <div><small>Vendido</small><b>{{ o.vendido }} / {{ o.porcentaje }} %</b></div>
+    {% if o.premio is not none %}<div><small>Premio</small><b>{{ o.premio|creditos }}</b></div>{% endif %}
+  </div>
+  <div class="progreso"><i style="width: {{ (o.vendido * 100 / o.porcentaje)|round|int }}%"></i></div>
+  <p class="tenue">Historial del jugador en la app: {{ historial.jugados }} torneos liquidados,
+    {{ historial.cobrados }} con premio{% if historial.roi is not none %}, ROI {{ historial.roi }} %{% endif %}.</p>
+  {% if o.nota_admin %}<p class="aviso error">Nota del administrador: {{ o.nota_admin }}</p>{% endif %}
+</section>
+
+{% if o.estado == 'abierta' and not es_dueno and yo.rol != 'admin' %}
+<section class="caja">
+  <h2>Comprar acción</h2>
+  {% if disponible > 0 %}
+  <form method="post" action="{{ url_for('comprar', oid=o.id) }}" class="compra">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Porcentaje (máx. {{ disponible }} %)
+      <input type="number" name="porcentaje" id="pct" min="1" max="{{ disponible }}" value="1" required>
+    </label>
+    <p>Costo: <b id="costo">{{ precio(o.buyin, o.markup, 1)|creditos }}</b> créditos · tienes {{ mi_saldo|creditos }}</p>
+    <p class="tenue">Si el jugador cobra, recibes ese porcentaje del premio. Si no, pierdes lo invertido.
+      Tus créditos quedan en custodia hasta que empiece el torneo; si se cancela, se te devuelven.</p>
+    <button>Comprar</button>
+  </form>
+  <script>
+    (function () {
+      var b = {{ o.buyin }}, m = {{ o.markup }}, pct = document.getElementById('pct'), costo = document.getElementById('costo');
+      pct.addEventListener('input', function () {
+        var p = parseInt(pct.value, 10) || 0;
+        costo.textContent = Math.floor((b * m * p + 5000) / 10000).toLocaleString('es-CO');
+      });
+    })();
+  </script>
+  {% else %}<p class="tenue">Ya se vendió todo el porcentaje ofrecido.</p>{% endif %}
+</section>
+{% endif %}
+
+{% if mias %}
+<section class="caja">
+  <h2>Mis compras en este torneo</h2>
+  <ul>{% for c in mias %}<li>{{ c.porcentaje }} % por {{ c.costo|creditos }} créditos <span class="tenue">({{ c.creado[:16] }})</span></li>{% endfor %}</ul>
+</section>
+{% endif %}
+
+{% if es_dueno %}
+<section class="caja">
+  <h2>Acciones del jugador</h2>
+  {% if o.estado == 'abierta' %}
+    <p class="tenue">Cuando cierre la venta, el administrador te entrega los créditos recaudados para el buy-in.</p>
+    <form method="post" action="{{ url_for('cancelar', oid=o.id) }}" onsubmit="return confirm('¿Cancelar la oferta y devolver los créditos?')">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><button class="peligro">Cancelar oferta</button>
+    </form>
+  {% elif o.estado == 'en_juego' %}
+    <form method="post" action="{{ url_for('reportar', oid=o.id) }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label>Premio cobrado (0 si no cobraste) <input type="number" name="premio" min="0" required></label>
+      <label>Prueba (enlace a foto del recibo o a los resultados oficiales)
+        <input name="prueba" placeholder="https://..."></label>
+      <button>Reportar resultado</button>
+    </form>
+    <p class="tenue">Si cobraste, entrega al administrador la parte de los inversionistas para que la reparta.</p>
+  {% elif o.estado == 'reportada' %}
+    <p>Resultado enviado; esperando validación del administrador.</p>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if yo.rol == 'admin' %}
+<section class="caja admin">
+  <h2>Administración</h2>
+  {% if o.estado == 'abierta' %}
+    <form method="post" action="{{ url_for('admin_oferta', oid=o.id, que='iniciar') }}" class="enlinea"
+          onsubmit="return confirm('¿Cerrar la venta y entregar los créditos al jugador?')">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><button>Cerrar venta e iniciar torneo</button>
+    </form>
+    <form method="post" action="{{ url_for('cancelar', oid=o.id) }}" class="enlinea"
+          onsubmit="return confirm('¿Cancelar y devolver los créditos?')">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><button class="peligro">Cancelar oferta</button>
+    </form>
+  {% elif o.estado == 'reportada' %}
+    <p>Premio reportado: <b>{{ o.premio|creditos }}</b>
+      {% if o.prueba %} · Prueba: {% if o.prueba.startswith('http') %}<a href="{{ o.prueba }}" target="_blank" rel="noopener noreferrer">{{ o.prueba }}</a>{% else %}{{ o.prueba }}{% endif %}{% endif %}</p>
+    {% set total = reparto|sum(attribute=3) %}
+    <p>A repartir: <b>{{ total|creditos }}</b> créditos. Saldo del jugador: <b>{{ saldo_jugador|creditos }}</b>.</p>
+    {% if total > saldo_jugador %}
+      <p class="aviso info">Antes de aprobar, recibe del jugador el dinero y
+        <a href="{{ url_for('admin_usuario', uid=o.jugador_id) }}">cárgale {{ (total - saldo_jugador)|creditos }} créditos</a>.</p>
+    {% endif %}
+    <form method="post" action="{{ url_for('admin_oferta', oid=o.id, que='aprobar') }}" class="enlinea">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><button>Aprobar y repartir</button>
+    </form>
+    <form method="post" action="{{ url_for('admin_oferta', oid=o.id, que='rechazar') }}" class="enlinea">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input name="motivo" placeholder="Motivo del rechazo" required>
+      <button class="peligro">Rechazar</button>
+    </form>
+  {% else %}
+    <p class="tenue">No hay acciones pendientes en este estado.</p>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if ve_todo and compras %}
+<section class="caja">
+  <h2>Compradores</h2>
+  <div class="tabla"><table>
+    <tr><th>Inversionista</th><th class="num">%</th><th class="num">Pagó</th><th>Fecha</th></tr>
+    {% for c in compras %}<tr><td>{{ c.nombre }}</td><td class="num">{{ c.porcentaje }} %</td><td class="num">{{ c.costo|creditos }}</td><td>{{ c.creado[:16] }}</td></tr>{% endfor %}
+  </table></div>
+  {% if reparto %}
+  <h3>Reparto del premio</h3>
+  <div class="tabla"><table>
+    <tr><th>Inversionista</th><th class="num">%</th><th class="num">Recibe</th></tr>
+    {% for _, nombre, pct, pago in reparto %}<tr><td>{{ nombre }}</td><td class="num">{{ pct }} %</td><td class="num">{{ pago|creditos }}</td></tr>{% endfor %}
+  </table></div>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

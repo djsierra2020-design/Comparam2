@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "_macros.html" import tabla_movimientos %}
+{% block titulo %}Mi cuenta{% endblock %}
+{% block contenido %}
+<section class="caja">
+  <h1>Mi saldo: {{ mi_saldo|creditos }} créditos</h1>
+  <p class="tenue">Para cargar o retirar créditos, comunícate con el administrador.</p>
+</section>
+{% if inversiones %}
+<section class="caja"><h2>Mis inversiones</h2>{% include "_inversiones.html" %}</section>
+{% endif %}
+<section class="caja"><h2>Movimientos</h2>{{ tabla_movimientos(movimientos) }}</section>
+{% endblock %}

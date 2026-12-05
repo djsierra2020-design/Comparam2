@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_macros.html" import tarjeta_oferta %}
+{% block titulo %}Panel{% endblock %}
+{% block contenido %}
+<section class="caja">
+  <h1>Panel del administrador</h1>
+  <div class="cifras">
+    <div><small>Créditos en circulación</small><b>{{ r.circulacion|creditos }}</b></div>
+    <div><small>En custodia</small><b>{{ r.custodia|creditos }}</b></div>
+    <div><small>Usuarios</small><b>{{ r.usuarios }}</b></div>
+    <div><small>Jugadores sin verificar</small><b>{{ r.sin_verificar }}</b></div>
+  </div>
+  <p class="tenue">«En circulación» = créditos que has cargado menos los retirados: es el dinero real que
+    debes tener guardado para responder a los usuarios.</p>
+</section>
+
+<section class="caja"><h2>Resultados por validar ({{ reportadas|length }})</h2>
+  <div class="rejilla">{% for o in reportadas %}{{ tarjeta_oferta(o) }}{% else %}<p class="tenue">Nada pendiente.</p>{% endfor %}</div>
+</section>
+<section class="caja"><h2>Ofertas abiertas ({{ abiertas|length }})</h2>
+  <div class="rejilla">{% for o in abiertas %}{{ tarjeta_oferta(o) }}{% else %}<p class="tenue">Ninguna.</p>{% endfor %}</div>
+</section>
+<section class="caja"><h2>En juego ({{ en_juego|length }})</h2>
+  <div class="rejilla">{% for o in en_juego %}{{ tarjeta_oferta(o) }}{% else %}<p class="tenue">Ninguna.</p>{% endfor %}</div>
+</section>
+{% endblock %}

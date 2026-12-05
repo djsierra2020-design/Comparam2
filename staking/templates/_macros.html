@@ -1,0 +1,36 @@
+{% macro tarjeta_oferta(o) %}
+<a class="tarjeta oferta" href="{{ url_for('ver_oferta', oid=o.id) }}">
+  <div class="fila">
+    <strong>{{ o.torneo }}</strong>
+    <span class="etiqueta {{ o.estado }}">{{ o.estado|estado }}</span>
+  </div>
+  <div class="tenue">{{ o.apodo }}{% if o.verificado %} ✔{% endif %} · {{ o.fecha }}{% if o.lugar %} · {{ o.lugar }}{% endif %}</div>
+  <div class="datos">
+    <span>Buy-in <b>{{ o.buyin|creditos }}</b></span>
+    <span>Markup <b>{{ o.markup|markup }}</b></span>
+    <span>1 % = <b>{{ precio(o.buyin, o.markup, 1)|creditos }}</b> cr</span>
+  </div>
+  <div class="progreso" title="Vendido {{ o.vendido }} de {{ o.porcentaje }} %">
+    <i style="width: {{ (o.vendido * 100 / o.porcentaje)|round|int }}%"></i>
+  </div>
+  <div class="tenue">Vendido {{ o.vendido }} % de {{ o.porcentaje }} % a la venta</div>
+</a>
+{% endmacro %}
+
+{% macro tabla_movimientos(movs, con_cuenta=false) %}
+{% if movs %}
+<div class="tabla"><table>
+  <tr><th>Fecha</th><th>Tipo</th><th>Detalle</th>{% if con_cuenta %}<th>Cuenta</th>{% endif %}<th class="num">Créditos</th></tr>
+  {% for m in movs %}
+  <tr>
+    <td>{{ m.creado[:16] }}</td>
+    <td>{{ m.tipo|tipo }}</td>
+    <td>{{ m.descripcion }}{% if m.oferta_id %} · <a href="{{ url_for('ver_oferta', oid=m.oferta_id) }}">oferta #{{ m.oferta_id }}</a>{% endif %}
+        {% if con_cuenta and m.autor %}<span class="tenue"> · por {{ m.autor }}</span>{% endif %}</td>
+    {% if con_cuenta %}<td>{{ m.cuenta }}</td>{% endif %}
+    <td class="num {{ 'pos' if m.monto > 0 else 'neg' }}">{{ '+' if m.monto > 0 }}{{ m.monto|creditos }}</td>
+  </tr>
+  {% endfor %}
+</table></div>
+{% else %}<p class="tenue">Aún no hay movimientos.</p>{% endif %}
+{% endmacro %}
