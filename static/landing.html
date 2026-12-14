@@ -291,7 +291,7 @@
         <div><input type="color" id="pb_c1" name="c1" value="#232f5e" style="width:100%;height:42px;border:0;background:none"> <span class="hint">Principal</span></div>
         <div><input type="color" id="pb_c2" name="c2" value="#f04a4a" style="width:100%;height:42px;border:0;background:none"> <span class="hint">Botones</span></div>
       </div>
-      <div class="chk"><label><input type="checkbox" id="pb_colorEstilo" name="colorEstilo" checked> Usar los colores del estilo visual</label></div>
+      <div class="chk"><label><input type="checkbox" id="pb_colorEstilo" name="colorEstilo" checked> Usar los colores del estilo visual (se desmarca sola al elegir tus colores)</label></div>
       <label class="l" for="pb_logo">Logo</label>
       <input type="file" id="pb_logo" accept="image/*">
       <div class="refs" id="pbLogoPrev"></div>
@@ -396,7 +396,7 @@ const MODELOS = {
     hint: 'Créala en <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>. Claude cobra por uso (pocos centavos por landing).' }
 };
 
-const VERSION = "2.8 · 4 dic";
+const VERSION = "2.9 · 14 dic";
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 function avisar(t, tipo = "") { const e = $("#estado"); e.textContent = t; e.className = "estado " + tipo; }
 function reducirImagen(file) {
@@ -671,7 +671,15 @@ const ESTILOS = {
 - Sección «¿Te suenan familiares algunas de estas frases?» (ceja) + «Señales de que su … necesita reparación» con 4–6 tarjetas numeradas 01–06 (lp-sig) y después un botón grande «Llame ahora al …».
 - Tono directo y urgente, todo empuja a llamar ya. Barra roja fija abajo «Llama al …».`
   },
-  capturas: { nombre: "Desde mis capturas (la IA copia el diseño)", libre: true, guia: "La IA copia el diseño completo de las capturas guardadas en el Playbook del cliente." }
+  claro: {
+    nombre: "Ref. 3 · Claro y moderno (fondo blanco, Poppins)", u: false, c1: "#0f766e", c2: "#f97316", ff: "Poppins", barra: "llamar_form",
+    guia: `Estilo «Claro y moderno»: fondo blanco y aireado, con el color principal en títulos y detalles y el color de botón solo en las llamadas a la acción. Títulos en Poppins (minúsculas normales), texto en Open Sans.
+- Cabecera blanca con logo, teléfono en color principal y botón de color.
+- Hero claro (blanco con un toque del color principal; si hay foto, se ve suave detrás): etiqueta tipo píldora suave, H1 en color principal, subtítulo gris, viñetas con íconos y el formulario en tarjeta blanca con sombra suave.
+- Secciones blancas y gris muy claro (lp-alt), tarjetas con sombra suave; el llamado final puede ir en lp-dark (fondo del color principal).
+- Tono cercano, profesional y confiable.`
+  },
+  capturas: { nombre: "Desde mis capturas (sube capturas en Editar Playbook)", libre: true, guia: "La IA copia el diseño completo de las capturas guardadas en el Playbook del cliente." }
 };
 
 /* Sistema de diseño (clases) que la IA usa para armar la página. */
@@ -824,6 +832,8 @@ $("#dlgPlaybook").addEventListener("close", () => {
   cliId = pbTmp.id; delete $("#estilo").dataset.tocado;
   guardarClientes(); pintarClientes(); avisar(`Playbook de «${pbTmp.nombre}» guardado.`, "ok");
 });
+["#pb_c1", "#pb_c2"].forEach(sel => $(sel).addEventListener("input", () => { $("#pb_colorEstilo").checked = false; }));
+$("#pb_colorEstilo").addEventListener("change", e => { if (e.target.checked) { $("#pb_c1").value = "#232f5e"; $("#pb_c2").value = "#f04a4a"; } });
 $("#pbBorrar").onclick = () => {
   if (!confirm(`¿Borrar el cliente «${pbTmp.nombre}» y sus landings guardadas?`)) return;
   clientes = clientes.filter(c => c.id !== pbTmp.id);
@@ -973,6 +983,13 @@ function htmlEstrellas(n, cls = "", tag = "div") {
   n = Math.max(0, Math.min(5, Math.round(n || 0)));
   return n ? `<${tag} class="lp-stars ${cls}" aria-label="${n}/5">${"★".repeat(n)}<span class="lp-off">${"☆".repeat(5 - n)}</span></${tag}>` : "";
 }
+/* ¿El cliente eligió sus propios colores? La casilla «usar los del estilo» venía marcada y la
+   gente cambiaba los colores sin desmarcarla: si los colores no son los de fábrica, se respetan. */
+function coloresPropios(c) {
+  if (c.colorEstilo === false) return true;
+  const n = x => String(x || "").toLowerCase();
+  return (!!c.c1 && n(c.c1) !== "#232f5e") || (!!c.c2 && n(c.c2) !== "#f04a4a");
+}
 function construirCtx(c, p) {
   const est = ESTILOS[p.estilo] || ESTILOS.presupuesto;
   const base = est.libre ? ESTILOS.presupuesto : est;
@@ -983,7 +1000,7 @@ function construirCtx(c, p) {
   const barra = p.barra === "auto" ? base.barra : p.barra;
   return {
     estilo: p.estilo, est, u: base.u, ff: base.ff,
-    c1: hexOk(c.colorEstilo === false ? c.c1 : base.c1, base.c1), c2: hexOk(c.colorEstilo === false ? c.c2 : base.c2, base.c2),
+    c1: hexOk(coloresPropios(c) ? c.c1 : base.c1, base.c1), c2: hexOk(coloresPropios(c) ? c.c2 : base.c2, base.c2),
     L, T: TXT[L], idioma, negocio: c.nombre, logo: logoLanding || c.logo || "", imagen: fotoLanding || p.fotoUrl || c.hero || "",
     fotos: [...new Set([...galeria, ...(p.fotos || "").split(/\s+/).filter(x => /^https?:\/\//.test(x)), ...(c.fotos || []),
       ...(c.usarFotosWeb !== false ? c.sitio?.imagenes || [] : [])])].slice(0, MAX_FOTOS),
@@ -1101,7 +1118,7 @@ function resaltar(t, ciudad) {
 }
 
 function cssKit(k) {
-  const { u, c1, c2, ff } = k; const cfg = { imagen: k.imagen };
+  const { u, c1, c2, ff } = k; const cfg = { imagen: k.imagen }; const claro = k.estilo === "claro";
   const navy2 = oscuro(c1, .72);
   const heroBg = cfg.imagen
     ? `linear-gradient(180deg, ${c1}${u ? "b8" : "d9"} 0%, ${navy2}f2 100%), url('${String(cfg.imagen).replace(/['"()\\\s]/g, encodeURIComponent)}') center/cover no-repeat`
@@ -1355,6 +1372,23 @@ ${u ? `.lp h3{font-size:19px}
 .lp-btn{font-size:16px;letter-spacing:.06em}
 .lp-badge{font-size:14px;padding:9px 18px}
 .lp-hero h1{font-size:clamp(34px,4vw,48px);line-height:1.04}` : ""}
+${claro ? `/* Estilo «Claro y moderno» */
+.lp-topbar{background:${c1}0f;color:var(--tx);border-bottom:1px solid var(--ln)}
+.lp-topbar a{color:var(--p)}
+.lp-head{background:#fff;border-bottom:1px solid var(--ln);box-shadow:0 6px 20px -16px rgba(16,24,40,.35)}
+.lp-logo{color:var(--p)!important}
+.lp-phone{color:var(--p)!important}
+.lp-hero{background:${cfg.imagen ? `linear-gradient(90deg,#fff 0%,#ffffffee 50%,#ffffffb3 100%), url('${String(cfg.imagen).replace(/['"()\\\s]/g, encodeURIComponent)}') center/cover no-repeat` : `radial-gradient(900px 420px at 85% 0%, ${c1}1f 0%, transparent 70%), linear-gradient(180deg, ${c1}0d 0%, #fff 100%)`};color:var(--tx)}
+.lp-hero h1{color:var(--p)}
+.lp-sub{color:var(--mut)}
+.lp-hero li{color:var(--tx)}
+.lp-badge{background:${c1}14;border:1px solid ${c1}40;color:var(--p)}
+.lp-call{color:var(--p)!important}
+.lp-hero .lp-btn-out{border-color:var(--p);color:var(--p)!important}
+.lp-hero .lp-btn-ghost{border-color:var(--p);color:var(--p)!important}
+.lp .lp-form{border:1px solid var(--ln);box-shadow:0 24px 50px -28px rgba(16,24,40,.35)}
+.lp-trust{border-top:1px solid var(--ln)}
+.lp h1,.lp h2{letter-spacing:-.02em}` : ""}
 @media (max-width:900px){
  .lp{font-size:16px}
  .lp-hero{padding:34px 0 44px}
@@ -1510,7 +1544,7 @@ function ensamblar(frag, datos, ctx) {
   datos = datos || {};
   const T = ctx.T, u = ctx.u, tel = ctx.tel, f = datos.formulario || {};
   const cta = datos.cta || f.boton || "Solicitar presupuesto";
-  const { css, fontLink } = cssKit({ u, c1: ctx.c1, c2: ctx.c2, ff: ctx.ff, imagen: ctx.imagen });
+  const { css, fontLink } = cssKit({ u, c1: ctx.c1, c2: ctx.c2, ff: ctx.ff, imagen: ctx.imagen, estilo: ctx.estilo });
   let extra = "";
   frag = frag.replace(/<style\b[^>]*>([\s\S]*?)<\/style>/gi, (_, c) => { extra += c + "\n"; return ""; });
   frag = recortar(frag);
@@ -1794,7 +1828,7 @@ async function generar(ajusteTexto) {
   if (ESTILOS[p.estilo]?.libre && (!(c.refs || []).length || prov === "demo")) {
     // Sin capturas (o sin IA) no se puede copiar un diseño: se usa el estilo del cliente en vez de bloquear.
     const alt = c.estilo && !ESTILOS[c.estilo]?.libre ? c.estilo : "presupuesto";
-    avisosGen.push(`no hay capturas de referencia, así que usé el estilo «${ESTILOS[alt].nombre.split(" (")[0]}»`);
+    avisosGen.push(`«Desde mis capturas» necesita capturas de pantalla en Editar Playbook → «Capturas de landings de referencia»; como no hay, usé el estilo «${ESTILOS[alt].nombre.split(" (")[0]}»`);
     p.estilo = alt; $("#estilo").value = alt;
   }
   const ctx = construirCtx(c, p);
