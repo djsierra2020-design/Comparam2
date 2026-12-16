@@ -400,7 +400,7 @@ const MODELOS = {
     hint: 'Créala en <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>. Claude cobra por uso (pocos centavos por landing).' }
 };
 
-const VERSION = "3.0 · 16 dic";
+const VERSION = "3.1 · 16 dic";
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 function avisar(t, tipo = "") { const e = $("#estado"); e.textContent = t; e.className = "estado " + tipo; }
 function reducirImagen(file) {
@@ -2119,7 +2119,12 @@ $("#btnNuevo").onclick = () => {
 let pedidoInstalar = null;
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); pedidoInstalar = e; $("#btnInstalar").hidden = false; });
 $("#btnInstalar").onclick = async () => { if (!pedidoInstalar) return; pedidoInstalar.prompt(); await pedidoInstalar.userChoice; pedidoInstalar = null; $("#btnInstalar").hidden = true; };
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+if ("serviceWorker" in navigator) {
+  // updateViaCache: "none" revisa el service worker sin caché; si llega una versión nueva, se recarga una vez.
+  navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).then(r => r.update()).catch(() => {});
+  let recargada = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (!recargada && navigator.serviceWorker.controller) { recargada = true; location.reload(); } });
+}
 
 /* Inicio */
 $("#verApp").textContent = "v" + VERSION;
