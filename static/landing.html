@@ -65,6 +65,9 @@
   .vista{padding:12px;display:flex;justify-content:center;border-top:1px solid var(--ln)}
   iframe#prev{width:100%;height:80vh;border:1px solid var(--ln);border-radius:10px;background:#fff;transition:width .2s}
   iframe#prev.movil{width:390px;max-width:100%}
+  .colores-lp{display:inline-flex;align-items:center;gap:6px;color:var(--mut);font-size:13px}
+  .colores-lp input{width:34px;height:30px;padding:0;border:1px solid var(--ln);border-radius:8px;background:none;cursor:pointer}
+  .colores-lp input:disabled{opacity:.4;cursor:default}
   .vacio{padding:70px 20px;text-align:center;color:var(--mut)}
   .ajuste{display:grid;grid-template-columns:1fr auto;gap:8px;padding:0 12px 12px}
   .tabs{display:flex;gap:6px;padding:12px 12px 0;flex-wrap:wrap;border-bottom:1px solid var(--ln)}
@@ -209,13 +212,14 @@
         <button type="button" class="b gris" id="btnEscr" title="Escritorio">🖥</button>
         <button type="button" class="b gris" id="btnMovil" title="Celular">📱</button>
         <label class="chk" style="margin:0"><label><input type="checkbox" id="editar"> Editar textos</label></label>
+        <span class="colores-lp" title="Colores de esta landing (sin IA, al instante)">🎨 <input type="color" id="lpC1" aria-label="Color principal" disabled> <input type="color" id="lpC2" aria-label="Color de los botones" disabled></span>
         <span class="sep"></span>
         <button type="button" class="b" id="btnHtml" disabled>⬇ HTML</button>
         <button type="button" class="b" id="btnWp" disabled>⬇ WordPress</button>
         <button type="button" class="b" id="btnGuardar" disabled>💾 Guardar</button>
         <button type="button" class="b gris" id="btnAbrir" disabled title="Abrir en otra pestaña">↗</button>
       </div>
-      <div class="ajuste"><input type="text" id="ajuste" placeholder="Pedir cambios a la IA: «más urgente», «agrega sección de marcas»…"><button type="button" class="b" id="btnAjustar" disabled>Ajustar</button></div>
+      <div class="ajuste"><input type="text" id="ajuste" placeholder="Pedir cambios a la IA: «cambia los colores a azul marino y naranja», «más urgente»…"><button type="button" class="b" id="btnAjustar" disabled>Ajustar</button></div>
       <div class="vista">
         <div class="vacio" id="vacio">Completa el formulario y pulsa <b>Generar landing</b>.<br>Sin clave de IA puedes probar con «Demostración» en ⚙.</div>
         <iframe id="prev" title="Vista previa" hidden sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"></iframe>
@@ -396,7 +400,7 @@ const MODELOS = {
     hint: 'Créala en <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>. Claude cobra por uso (pocos centavos por landing).' }
 };
 
-const VERSION = "2.9 · 14 dic";
+const VERSION = "3.0 · 16 dic";
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 function avisar(t, tipo = "") { const e = $("#estado"); e.textContent = t; e.className = "estado " + tipo; }
 function reducirImagen(file) {
@@ -1542,6 +1546,8 @@ function separarRespuesta(t) {
 }
 function ensamblar(frag, datos, ctx) {
   datos = datos || {};
+  const hex = x => /^#[0-9a-f]{6}$/i.test(String(x || "").trim()) ? String(x).trim() : "";
+  if (hex(datos.colores?.principal) || hex(datos.colores?.boton)) ctx = { ...ctx, c1: hex(datos.colores.principal) || ctx.c1, c2: hex(datos.colores.boton) || ctx.c2 };
   const T = ctx.T, u = ctx.u, tel = ctx.tel, f = datos.formulario || {};
   const cta = datos.cta || f.boton || "Solicitar presupuesto";
   const { css, fontLink } = cssKit({ u, c1: ctx.c1, c2: ctx.c2, ff: ctx.ff, imagen: ctx.imagen, estilo: ctx.estilo });
@@ -1657,7 +1663,7 @@ const TIPOS = {
   ads: "LANDING CORTA PARA GOOGLE ADS: 1) hero con formulario, 2) franja de confianza (3–4), 3) señales del problema o beneficios (3–4), 3b) quiénes somos (corta, con <img data-equipo>), 4) <!--RESENAS-->, 5) 4–5 preguntas frecuentes, 6) llamado final. Un solo objetivo, textos cortos.",
   captura: "PÁGINA DE CAPTURA MÍNIMA: 1) hero con formulario (muy claro y persuasivo), 2) franja de confianza (3–4), 3) <!--RESENAS-->, 4) un llamado final corto. Nada más."
 };
-const ESQUEMA_DATOS = `{"title":"título SEO ≤60 caracteres","description":"meta descripción ≤155","cta":"texto del botón principal (corto)","formulario":{"titulo":"…","subtitulo":"…","boton":"…","pregunta":"pregunta para el campo de detalles (p. ej. «¿Qué ocurre con tu puerta?»)","ejemplo":"ejemplo para ese campo","nota":"frase anti-fricción","gracias":"mensaje al enviar","opciones":["3–5 opciones para «¿Qué necesitas?» SOLO del servicio principal de esta landing (p. ej. para instalación: puerta nueva, reemplazo, varias puertas, no estoy seguro)"]},"resenas_titulo":"título corto para la sección de reseñas","resenas_sitio":[{"texto":"reseña copiada TEXTUAL del contenido del sitio del cliente (solo si aparece ahí; si no, deja la lista vacía)","nombre":"nombre tal como aparece"}],"privacidad":"aviso de privacidad breve","anuncios":{"titulos":["15 títulos ≤30 caracteres"],"descripciones":["4 descripciones ≤90"],"palabras_clave":["10–15"],"negativas":["5–10"]}}`;
+const ESQUEMA_DATOS = `{"title":"título SEO ≤60 caracteres","description":"meta descripción ≤155","cta":"texto del botón principal (corto)","formulario":{"titulo":"…","subtitulo":"…","boton":"…","pregunta":"pregunta para el campo de detalles (p. ej. «¿Qué ocurre con tu puerta?»)","ejemplo":"ejemplo para ese campo","nota":"frase anti-fricción","gracias":"mensaje al enviar","opciones":["3–5 opciones para «¿Qué necesitas?» SOLO del servicio principal de esta landing (p. ej. para instalación: puerta nueva, reemplazo, varias puertas, no estoy seguro)"]},"resenas_titulo":"título corto para la sección de reseñas","colores":{"principal":"#hex SOLO si el usuario pidió cambiar colores; si no, vacío","boton":"#hex del color de los botones, mismo criterio"},"resenas_sitio":[{"texto":"reseña copiada TEXTUAL del contenido del sitio del cliente (solo si aparece ahí; si no, deja la lista vacía)","nombre":"nombre tal como aparece"}],"privacidad":"aviso de privacidad breve","anuncios":{"titulos":["15 títulos ≤30 caracteres"],"descripciones":["4 descripciones ≤90"],"palabras_clave":["10–15"],"negativas":["5–10"]}}`;
 
 function datosCliente(c) {
   return `CLIENTE (Playbook):
@@ -1703,7 +1709,7 @@ function promptKit(c, p, ctx, ajuste) {
 2. Las secciones, empezando por el HERO. NO incluyas cabecera, pie de página, barra fija, <script>, <html>, <head> ni <body>: los pongo yo. No uses imágenes externas (solo marcadores).
 3. Todos los botones de formulario con href="#lp-form" y clase lp-cta; los de llamada con href="tel:${ctx.tel || "NUMERO"}" y clase lp-tel${ctx.tel ? "" : " (el cliente no tiene teléfono: no pongas botones de llamada)"}.
 4. Al final, en una línea: <!--DATOS ${ESQUEMA_DATOS}-->`;
-  if (ajuste) return { sistema, texto: `${ESTILOS[p.estilo].guia}\n\n${KIT_DOC}\n\n${datosCliente(c)}\n\n${datosLanding(p, ctx)}\n\nESTA ES LA PÁGINA ACTUAL (fragmento):\n${ajuste.frag}\n\nCAMBIO PEDIDO: «${ajuste.texto}». Aplícalo y devuelve el fragmento COMPLETO actualizado.\n\n${REGLAS_ADS}\n\n${CRITERIOS}\n\n${formato}` };
+  if (ajuste) return { sistema, texto: `${ESTILOS[p.estilo].guia}\n\n${KIT_DOC}\n\n${datosCliente(c)}\n\n${datosLanding(p, ctx)}\n\nESTA ES LA PÁGINA ACTUAL (fragmento):\n${ajuste.frag}\n\nCAMBIO PEDIDO: «${ajuste.texto}». Aplícalo y devuelve el fragmento COMPLETO actualizado. Si el cambio es de colores, NO los pongas en un <style>: escríbelos en DATOS.colores (principal = fondos y títulos, boton = botones y acentos, en #hex con buen contraste) y yo los aplico en toda la página.\n\n${REGLAS_ADS}\n\n${CRITERIOS}\n\n${formato}` };
   return { sistema, texto: `ESTILO VISUAL A RESPETAR:
 ${ESTILOS[p.estilo].guia}
 
@@ -1880,6 +1886,7 @@ async function generar(ajusteTexto) {
         if (!/<section/i.test(r.frag)) throw new Error(motivoSinPagina(bruto));
       }
       const datos = r.datos || (ajusteTexto ? estado.datos : {});
+      if (ajusteTexto && !(datos.colores?.principal || datos.colores?.boton) && estado.datos?.colores) datos.colores = estado.datos.colores;
       nuevo = { tipo: "kit", frag: r.frag, datos, html: ensamblar(r.frag, datos, ctx) };
     }
     estado = { ...nuevo, ctx, params: p, nombre: p.nombre, cliId: c.id, galeria: [...galeria] };
@@ -1933,8 +1940,23 @@ function pintar(htmlForzado) {
   ifr.srcdoc = htmlForzado || estado.html;
   ifr.onload = () => { if ($("#editar").checked) ifr.contentDocument.designMode = "on"; };
   ["#btnHtml", "#btnWp", "#btnGuardar", "#btnAbrir", "#btnAjustar", "#btnRegen"].forEach(s => $(s).disabled = false);
+  const kit = estado.tipo === "kit";
+  $("#lpC1").disabled = $("#lpC2").disabled = !kit;
+  if (kit) { $("#lpC1").value = estado.datos?.colores?.principal || estado.ctx.c1; $("#lpC2").value = estado.datos?.colores?.boton || estado.ctx.c2; }
   pintarAnuncios(estado.datos?.anuncios);
 }
+/* Cambiar los colores de ESTA landing sin IA: se rearma con el diseño actual y lo editado a mano. */
+function cambiarColores() {
+  if (!estado || estado.tipo !== "kit") return;
+  const frag = fragActual();
+  estado.datos = { ...(estado.datos || {}), colores: { principal: $("#lpC1").value, boton: $("#lpC2").value } };
+  estado.frag = frag;
+  estado.html = ensamblar(frag, estado.datos, estado.ctx);
+  pintar();
+  avisar("🎨 Colores aplicados a esta landing. Para usarlos en todas, cámbialos en Editar Playbook.", "ok");
+}
+$("#lpC1").addEventListener("change", cambiarColores);
+$("#lpC2").addEventListener("change", cambiarColores);
 function htmlActual() {
   const doc = $("#prev").contentDocument;
   // Si la vista previa aún está cargando (fotos pesadas), su DOM está a medias: se usa la página generada completa.
