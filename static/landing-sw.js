@@ -1,6 +1,6 @@
 // Service worker de «Landings IA» cuando se publica como sitio propio.
 // Permite instalarla como app y abrirla sin internet (la IA sí necesita conexión).
-const CACHE = "landings-ia-v1";
+const CACHE = "landings-ia-v2";
 const BASICOS = ["/", "/static/landing.webmanifest", "/static/landing-192.png", "/static/landing-512.png"];
 
 self.addEventListener("install", (e) => {
@@ -20,7 +20,9 @@ self.addEventListener("fetch", (e) => {
   if (e.request.mode === "navigate") {
     // Red primero para tener siempre la última versión; sin conexión, la copia guardada.
     e.respondWith(
-      fetch(e.request)
+      // cache: "no-cache" obliga a revisar con el servidor: sin esto el navegador podía mostrar
+      // una versión vieja guardada durante días (Render no manda Cache-Control en el sitio estático).
+      fetch(e.request.url, { cache: "no-cache", credentials: "same-origin" })
         .then((r) => { const copia = r.clone(); caches.open(CACHE).then((c) => c.put("/", copia)); return r; })
         .catch(() => caches.match("/"))
     );
