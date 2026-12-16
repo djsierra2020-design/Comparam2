@@ -400,7 +400,7 @@ const MODELOS = {
     hint: 'Créala en <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>. Claude cobra por uso (pocos centavos por landing).' }
 };
 
-const VERSION = "3.1 · 16 dic";
+const VERSION = "3.2 · 16 dic";
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 function avisar(t, tipo = "") { const e = $("#estado"); e.textContent = t; e.className = "estado " + tipo; }
 function reducirImagen(file) {
@@ -623,6 +623,8 @@ async function mejorModeloGemini(clave, actual) {
   } catch { return null; }
 }
 function errorAmigable(prov, status, msg) {
+  if (/credit balance|insufficient.?(credit|fund|quota)|billing|payment required|out of credits/i.test(msg || "") || status === 402)
+    return `${prov}: se acabó el saldo de la cuenta. Recarga créditos (en Anthropic: platform.claude.com → Plans & Billing) o, para seguir gratis, cambia en ⚙ el proveedor a OpenRouter o Groq.`;
   if (status === 400 && /api key|API_KEY/i.test(msg || "")) return `${prov}: la clave de API no es válida.`;
   if (status === 401 || status === 403) return `${prov}: clave rechazada (${status}). Revisa que esté bien copiada.`;
   if (status === 404) return `${prov}: el modelo «${$("#modelo").value}» no existe o no está disponible. Elige otro de la lista.`;
