@@ -1,0 +1,72 @@
+{
+ "agentes": 31,
+ "base": false,
+ "errores": [
+  "venta Contador: mercadolibre: la API respondió HTTP 403 ({\"message\":\"forbidden\",\"error\":\"forbidden\",\"status\":403,\"cause\":[]})",
+  "venta Cedritos: mercadolibre: la API respondió HTTP 403 ({\"message\":\"forbidden\",\"error\":\"forbidden\",\"status\":403,\"cause\":[]})",
+  "venta Chicó: mercadolibre: la API respondió HTTP 403 ({\"message\":\"forbidden\",\"error\":\"forbidden\",\"status\":403,\"cause\":[]})",
+  "venta Santa Bárbara: mercadolibre: la API respondió HTTP 403 ({\"message\":\"forbidden\",\"error\":\"forbidden\",\"status\":403,\"cause\":[]})",
+  "arriendo Contador: mercadolibre: la API respondió HTTP 403 ({\"message\":\"forbidden\",\"error\":\"forbidden\",\"status\":403,\"cause\":[]})",
+  "arriendo Cedritos: mercadolibre: la API respondió HTTP 403 ({\"message\":\"forbidden\",\"error\":\"forbidden\",\"status\":403,\"cause\":[]})",
+  "arriendo Chicó: mercadolibre: la API respondió HTTP 403 ({\"message\":\"forbidden\",\"error\":\"forbidden\",\"status\":403,\"cause\":[]})",
+  "arriendo Santa Bárbara: mercadolibre: la API respondió HTTP 403 ({\"message\":\"forbidden\",\"error\":\"forbidden\",\"status\":403,\"cause\":[]})",
+  "venta toda Bogotá: mercadolibre: la API respondió HTTP 403 ({\"message\":\"forbidden\",\"error\":\"forbidden\",\"status\":403,\"cause\":[]})",
+  "arriendo toda Bogotá: mercadolibre: la API respondió HTTP 403 ({\"message\":\"forbidden\",\"error\":\"forbidden\",\"status\":403,\"cause\":[]})"
+ ],
+ "fecha": "2026-12-24",
+ "nuevos": [
+  "84c8bfcfede95c70",
+  "8a912daebb4ec55d",
+  "a0c6c96663db4200",
+  "56a4adb084be7da4",
+  "e337adb45fec0473",
+  "9cb912bbeb2d76e3",
+  "919946c4c629aee6",
+  "14337c07e14d6bbc",
+  "1bd68c4f967d2f44",
+  "66a6863bcafe782f",
+  "0e40e2b79467b168",
+  "f8ecd5764759eaef",
+  "8ea5ca97052a3b31",
+  "e74af5b7886081af"
+ ],
+ "nuevos_ciudad": {
+  "arriendo": 48,
+  "venta": 57
+ },
+ "revisados": 1302,
+ "zonas": {
+  "arriendo|Cedritos": {
+   "anuncios": 88,
+   "mediana_m2": 49260
+  },
+  "arriendo|Chicó": {
+   "anuncios": 80,
+   "mediana_m2": 74628
+  },
+  "arriendo|Contador": {
+   "anuncios": 23,
+   "mediana_m2": 53846
+  },
+  "arriendo|Santa Bárbara": {
+   "anuncios": 66,
+   "mediana_m2": 57366
+  },
+  "venta|Cedritos": {
+   "anuncios": 90,
+   "mediana_m2": 7426515
+  },
+  "venta|Chicó": {
+   "anuncios": 88,
+   "mediana_m2": 9753412
+  },
+  "venta|Contador": {
+   "anuncios": 59,
+   "mediana_m2": 7560976
+  },
+  "venta|Santa Bárbara": {
+   "anuncios": 75,
+   "mediana_m2": 7393939
+  }
+ }
+}
